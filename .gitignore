@@ -1,0 +1,14 @@
+# secrets — never commit
+.env
+# runtime output
+storage/
+evaluation/results/*
+!evaluation/results/.gitkeep
+# datasets live in the capstone pack, not in this repo
+data/
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
