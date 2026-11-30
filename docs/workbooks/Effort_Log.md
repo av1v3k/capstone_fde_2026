@@ -23,7 +23,7 @@
 | 4. Sprint plan | done before plan | | | |
 | 5. Build and revision | 14 | | | |
 | 6. Report, video, packaging | 6 | | | |
-| Total | 20 | | | | |
+| Total | 20 | | | |
 
 ## 3. Week one: daily entries
 
