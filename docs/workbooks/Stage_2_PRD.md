@@ -104,4 +104,4 @@ Evidence references use the Stage 1 workbook: **S1 §n** = section, **D1–D6** 
 | Q2 | What is the enterprise SLA, and must enterprise tickets always be seen by a human? | Enterprise is currently served worst (D3) | Marcus | Before Stage 3 |
 | Q3 | Is there agent hands-on time data? | Effort estimates rely on elapsed time | Marcus | Week 2 |
 | Q4 | Which free model on OpenRouter/Groq is reliable enough for JSON output at this volume? (30 Nov 2026: pack default Llama 3.1 8B is now paid; candidates `google/gemma-4-31b-it:free`, `google/gemma-4-26b-a4b-it:free`) | A-4, rate limits, NFR-07 cost | You | Week 2 day 1 |
-| Q5 | ~~Actual deadline~~ Resolved 30 Nov: 2 weeks at 10 h/week. FR-13 (API) cut to fit (see Stage 4 §5) | Drives Stage 4 schedule | You | Resolved |
+| Q5 | ~~Actual deadline~~ Resolved 30 Nov: 4 weeks at 10 h/week (40 h). See Stage 4 v1.2 | Drives Stage 4 schedule | You | Resolved |

@@ -10,7 +10,7 @@
 |---|---|
 | Full name | _[ ]_ |
 | Project start date | 30 November 2026 _(confirm)_ |
-| Target submission date | 2 weeks from start |
+| Target submission date | 4 weeks from start |
 | Hours available per week | 10 |
 
 ## 2. Summary of hours by stage
@@ -21,11 +21,11 @@
 | 2. Requirements | done before plan | | | |
 | 3. Prompt library | done before plan | | | |
 | 4. Sprint plan | done before plan | | | |
-| 5. Build and revision | 14 | | | |
-| 6. Report, video, packaging | 6 | | | |
-| Total | 20 | | | |
+| 5. Build and revision | 27.5 | | | |
+| 6. Report, video, packaging | 10 (8 + 2.5 buffer share) | | | |
+| Total | 40 | | | |
 
-## 3. Week one: daily entries
+## 3. Week 1: daily entries
 
 | Date | Task | Stage | Hours | What it produced | Blocked by anything? |
 |---|---|---|---|---|---|
@@ -33,12 +33,17 @@
 | 30 Nov 2026 | Ticket data analysis + interview synthesis (AI-assisted, declare) | 1 | _[ ]_ | Stage 1 workbook draft, `scripts/discovery_stats.py` | No |
 | 30 Nov 2026 | PRD v1, prompt library v1, sprint plan v1 (AI-assisted drafts) | 2–4 | _[ ]_ | Stage 2–4 drafts | Deadline + capacity unknown |
 
-## 4. Week two: daily entries
+## 4. Week 2: daily entries
 
 | Date | Task | Stage | Hours | What it produced | Blocked by anything? |
 |---|---|---|---|---|---|
 
-## 5. Week three: daily entries
+## 5. Week 3: daily entries
+
+| Date | Task | Stage | Hours | What it produced | Blocked by anything? |
+|---|---|---|---|---|---|
+
+## 5b. Week 4: daily entries
 
 | Date | Task | Stage | Hours | What it produced | Blocked by anything? |
 |---|---|---|---|---|---|
@@ -47,11 +52,11 @@
 
 | Item | Estimated hours | Actual hours | Why the difference |
 |---|---|---|---|
-| B-15 Report/video/package | 4.5 | | |
-| B-05 Harness | 2 | | |
-| B-03/04 Retrieval | 2 | | |
-| B-09 Guardrails | 1.5 | | |
-| B-14 Fairness + governance | 1.5 | | |
+| B-15 Report/video/package | 8 | | |
+| B-05 Harness | 2.5 | | |
+| B-03/04 Retrieval | 3 | | |
+| B-09 Guardrails | 2.5 | | |
+| B-14 Fairness + governance | 3.5 | | |
 
 ## 7. Where the time went unexpectedly
 

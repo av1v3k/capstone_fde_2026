@@ -1,82 +1,94 @@
-# Stage Four: Sprint Plan (v1.1)
+# Stage Four: Sprint Plan (v1.2)
 
 *Forward Deployed AI Engineering · Capstone · Stage 4*
 
 | Field | Value |
 |---|---|
 | Capacity | **10 hours per week** |
-| Time to deadline | **2 weeks** (Week A = build to the gate; Week B = harden, govern, present) |
-| Total budget | **20 hours** |
-| Already done before Week A | Stages 1–3 drafts, environment and dependency setup, smoke test (model call + embeddings) |
+| Time to deadline | **4 weeks** |
+| Total budget | **40 hours** (37.5 planned + 2.5 buffer) |
+| Already done before Week 1 | Stages 1–3 drafts, environment and dependency setup, smoke test (model call + embeddings) |
 
-> The full backlog in v1.0 was ~75 hours. With 20 hours, the plan protects what the pack treats as non-negotiable: the gate (A9), the 12 acceptance criteria, the decision log, guardrails, the compulsory PRD revision, and the video and report. Everything else is cut or reduced, as recorded in Section 5.
+> The v1.0 backlog was ~75 hours. With 40 hours, the plan keeps every Must item and the FastAPI endpoint, Prometheus + Grafana monitoring, the LLM escalation summary and a human review sample. Cuts are recorded in Section 5. The gate run falls at the start of Week 3, leaving a full week to act on what it shows before presenting.
 
 ## 1. Your capacity
 
 | Week | Hours realistically available | Other commitments that week | Days you cannot work |
 |---|---|---|---|
-| Week A (build) | 10 | _[ ]_ | _[ ]_ |
-| Week B (harden + present) | 10 | _[ ]_ | _[ ]_ |
+| Week 1 | 10 | _[ ]_ | _[ ]_ |
+| Week 2 | 10 | _[ ]_ | _[ ]_ |
+| Week 3 | 10 | _[ ]_ | _[ ]_ |
+| Week 4 | 10 | _[ ]_ | _[ ]_ |
 
-Rule: anything blocking for more than 30 minutes gets written in Section 6 and worked around the same session. At 10 h/week there is no slack for a lost afternoon.
+Rule: anything blocking for more than 30 minutes gets written in Section 6 and worked around in the same session.
 
-## 2. The backlog (re-estimated to fit 20 h)
+## 2. The backlog
 
 | ID | Item | Est. hours | Priority | Depends on | Definition of done |
 |---|---|---|---|---|---|
 | B-01 | Environment and dependency setup | 0 (done) | Must | — | Python 3.11 venv, re-pinned stack, `scripts/smoke_test.py` returns a model reply |
 | B-02 | Data loading and normalisation (FR-01) | 1 | Must | B-01 | One ticket per channel normalises; missing subject and odd characters handled |
-| B-03/04 | Chunk by article section, embed, Chroma retrieval with relevance threshold (FR-04) | 2 | Must | B-02 | Known question returns the right doc_id; threshold set from dev; one chunking comparison recorded |
-| B-05 | Evaluation harness with `--input/--output` and metrics report (FR-10) | 2 | Must | B-02 | Runs over 80 validation tickets; writes metrics.json + metrics.md with all required groups incl. fairness segments |
-| B-06 | Intent/urgency classifier with calibrated confidence (FR-02/03) | 1.5 | Must | B-02 | Held-out dev precision and calibration table produced |
-| B-07/10 | Routing, threshold from data, decision log in SQLite (FR-05, FR-09) | 1.5 | Must | B-06 | Determinism test; zero must-not auto-routes; log reconciles with tickets |
-| B-08 | Grounded generation with citations (FR-06) | 1.5 | Must | B-04 | PR-01 parses; citations ⊆ retrieved |
-| B-09 | Guardrails: PII, grounding (deterministic citation check + regex; PR-03 optional), injection, commitments (FR-07) | 1.5 | Must | B-08 | Engineered ticket per guardrail is blocked |
-| B-10a | Escalation packet + urgency ordering (FR-08, FR-12) | 0.5 | Must | B-07 | Template packet (PR-02 only if time); escalations sorted by urgency |
-| B-10b | Failure handling: timeout, 429 backoff, fallback model, cache, outage → escalate (FR-11) | 1 | Must | B-08 | Induced failures don't stop the run |
-| B-11 | **THE GATE**: full unattended validation run, then repeat from a fresh clone | 1 | Must | B-05, B-09 | One command, no intervention, metrics report produced |
-| B-13 | Tests (A12) + CI workflow file | 1 | Must | B-11 | `pytest tests/ -v` passes with no key (provider mocked) |
-| B-14 | Fairness audit + governance framework (risk register, incident steps, kill switch = env flag) | 1.5 | Must | B-11 | Filled from the run's segment figures |
-| B-16 | PRD revision v2 + Stage 5 log | 0.5 | Must | B-11 | ≥ 1 substantive change with trigger |
-| B-15 | Report (20–30 pp) + video (18–22 min, 7 min demo) + packaging | 4.5 | Must | all | Checklist in Project Instructions §11 complete |
-| | **Total** | **20** | | | |
+| B-03/04 | Section-based chunking, embedding, Chroma retrieval with relevance threshold (FR-04) | 3 | Must | B-02 | Known question returns the right doc_id; threshold set from dev; two chunking configs compared on hit@3 |
+| B-05 | Evaluation harness with `--input/--output` and metrics report (FR-10) | 2.5 | Must | B-02 | Runs over 80 validation tickets; writes metrics.json + metrics.md with all required groups incl. fairness and calibration |
+| B-06 | Intent/urgency classifier with calibrated confidence (FR-02/03) | 2 | Must | B-02 | Held-out dev precision ≥ 85% or documented; calibration table |
+| B-07/10 | Routing with threshold from data + SQLite decision log (FR-05, FR-09) | 2 | Must | B-06 | Determinism test; zero must-not auto-routes; log reconciles with tickets |
+| B-08 | Grounded generation with citations, PR-01 (FR-06) | 2.5 | Must | B-04 | PR-01 parses on ≥ 95% of 30 dev tickets; citations ⊆ retrieved |
+| B-09 | Guardrails: PII, grounding (citation check + PR-03), injection, commitments, confidence floor (FR-07) | 2.5 | Must | B-08 | Engineered ticket per guardrail is blocked; results logged |
+| B-10a | Escalation packet with PR-02 summary + urgency ordering (FR-08, FR-12) | 1.5 | Must/Should | B-07 | Every escalation has all fields; queue sorted by urgency |
+| B-10b | Failure handling: timeout, 429 backoff, fallback model, response cache, outage → escalate (FR-11) | 1.5 | Must | B-08 | Each failure induced in tests; run completes |
+| B-11 | **THE GATE**: full unattended validation run, then repeat from a fresh clone | 1.5 | Must | B-05, B-09 | One command, no intervention, metrics report produced |
+| B-13 | Test suite (A12) + GitHub Actions workflow | 1.5 | Must | B-11 | `pytest tests/ -v` passes with no key (provider mocked) |
+| B-16 | PRD revision v2 + Stage 5 log | 1 | Must | B-11 | ≥ 1 substantive change with its trigger |
+| B-17 | FastAPI endpoint `POST /tickets` (FR-13) | 1.5 | Should | B-10 | One ticket per channel returns a decision |
+| B-12 | Prometheus metrics + Grafana dashboard | 2 | Should | B-10 | 5 panels from Setup Guide §06 |
+| B-14 | Fairness audit, governance framework (risk register, incident procedure, kill switch), human review of 30 replies | 3.5 | Must | B-11 | Segment table filled from the run; review sample scored with rubric |
+| B-15 | Report (20–30 pp), video (18–22 min, ≥ 7 min demo, recorded twice), packaging | 8 | Must | all | Project Instructions §11 checklist complete |
+| | **Total** | **37.5** (+2.5 buffer = 40) | | | |
 
-## 3. Week A plan (10 h): build to the gate
+## 3. Weekly plan
 
-| Session | What will be finished by the end of the session | Hours | Risk to this |
+| Week | What will be finished by the end of the week | Hours | Risk to this |
 |---|---|---|---|
-| A1 | B-02 ingest; B-03/04 retrieval | 3 | Chunking choice; non-fluent retrieval quality |
-| A2 | B-05 harness skeleton running over 80 tickets with stub routing | 2 | — |
-| A3 | B-06 classifier; B-07/10 routing + decision log | 3 | Calibration with ~100 held-out dev tickets |
-| A4 | B-08 generation (start) | 2 | Free-tier rate limits (Gemma 429s on 30 Nov); JSON parse failures |
+| Week 1 | B-02 ingest; B-03/04 retrieval; B-05 harness running end to end with stub routing; B-06 classifier | 8.5 (+1.5 buffer) | Chunking choice; non-fluent retrieval; calibration on ~100 held-out tickets |
+| Week 2 | B-07/10 routing + log; B-08 generation; B-09 guardrails; B-10a escalation packet; B-10b failure handling | 10 | Free-tier rate limits (Gemma 429s on 30 Nov); JSON parse failures |
+| Week 3 | **B-11 gate** (first session); B-13 tests + CI; B-16 PRD revision; B-17 API; B-12 monitoring; B-14 fairness + governance (start) | 10 | Run collapses mid-set: fix in the same week, before governance |
+| Week 4 | B-14 human review sample; B-15 report, video (two takes), packaging; buffer | 10 | Video overruns: record the first take by mid-week |
 
-## 4. Week B plan (10 h): gate, governance, presentation
+## 4. Session detail for the build weeks
 
-| Session | What will be finished by the end of the session | Hours | Risk to this |
-|---|---|---|---|
-| B1 | B-09 guardrails; B-10a packet; B-10b failure handling | 3 | Rate limits during testing; use cache |
-| B2 | **B-11 gate** (validation run + fresh-clone rerun); B-13 tests + CI; B-16 revision | 2.5 | Run collapses mid-set; fix and rerun |
-| B3 | B-14 fairness + governance | 1.5 | — |
-| B4 | B-15 report, video (record twice if possible), package | 3 | Video overruns; this is the most under-budgeted item |
+| Week / session | What will be finished | Hours |
+|---|---|---|
+| W1 S1 | B-02 ingest + tests | 1 |
+| W1 S2 | B-03/04 retrieval, chunking comparison | 3 |
+| W1 S3 | B-05 harness skeleton over 80 tickets | 2.5 |
+| W1 S4 | B-06 classifier + calibration table | 2 |
+| W2 S1 | B-07/10 routing + decision log | 2 |
+| W2 S2 | B-08 generation | 2.5 |
+| W2 S3 | B-09 guardrails | 2.5 |
+| W2 S4 | B-10a packet, B-10b failure handling | 3 |
+| W3 S1 | B-11 gate + fresh-clone rerun | 1.5 |
+| W3 S2 | B-13 tests/CI, B-16 revision | 2.5 |
+| W3 S3 | B-17 API, B-12 monitoring | 3.5 |
+| W3 S4 | B-14 fairness + governance (part 1) | 2.5 |
+| W4 S1 | B-14 human review (part 2) | 1 |
+| W4 S2–S4 | B-15 report, video take 1 and 2, packaging | 8 |
 
 ## 5. What gets dropped
 
-Already cut to fit 20 hours:
+Already cut from v1.0:
 
 | Item | Status | Consequence | What you will say about it in the report |
 |---|---|---|---|
-| Grafana dashboard (Setup Guide §06) | Cut; Prometheus counters only if time | No visual monitoring | Metrics designed and instrumented; dashboard deferred |
-| FastAPI endpoint (FR-13) | Cut; demo through the harness on single-ticket files | Test step 6 run via CLI | API is a thin wrapper over a tested pipeline |
-| Two-assessor review of 50 replies for hallucination rate | Reduced to one assessor on 20 replies + PR-04 automated judge | Wider uncertainty on hallucination and CSAT proxy | State sample size and single assessor as a limitation |
-| LLM escalation summary (PR-02) and LLM grounding judge (PR-03) | Optional; deterministic versions first | Less fluent summaries | Deterministic checks are stronger controls anyway |
+| Two-assessor review of 50 replies | Reduced to one assessor on 30 replies + PR-04 automated judge, with agreement rate between the two | Wider uncertainty on hallucination and CSAT proxy | State sample size and method as a limitation |
+| FR-14 agent-assist mode for tier one | Deferred (Could) | Drafts appear only inside escalation packets | Natural next step |
 
-If still behind, cut in this order:
+If behind, cut in this order:
 
 | Item | Cut order | Consequence of cutting it | What you will say about it in the report |
 |---|---|---|---|
-| CI workflow file (keep local `pytest`) | 1st to go | No automated CI | A12 still met by the documented test command |
-| Auto-answer limited to the highest-precision intents; everything else escalates | 2nd to go | Lower FCR; gate still passes | Scope cut to protect the end-to-end run (Build Spec §05) |
-| Second video take | 3rd to go | Rougher video | — |
+| B-12 Grafana dashboard (keep Prometheus counters) | 1st to go | No visual monitoring | Metrics instrumented; dashboard deferred |
+| B-17 FastAPI endpoint (demo through the harness) | 2nd to go | Test step 6 run via CLI | API is a thin wrapper over a tested pipeline |
+| Auto-answer limited to highest-precision intents; rest escalate | 3rd to go | Lower FCR; gate still passes | Scope cut to protect the end-to-end run (Build Spec §05) |
 
 Never cut: the gate, guardrails, decision log, harness paths, PRD revision.
 
@@ -84,4 +96,4 @@ Never cut: the gate, guardrails, decision log, harness paths, PRD revision.
 
 | Date | Finished since yesterday | Doing today | Blocked by |
 |---|---|---|---|
-| 30 Nov 2026 | Stages 1–3 drafts; environment set up and smoke-tested | Re-planned to 10 h/week × 2 weeks | — |
+| 30 Nov 2026 | Stages 1–3 drafts; environment set up and smoke-tested | Re-planned to 10 h/week × 4 weeks | — |
