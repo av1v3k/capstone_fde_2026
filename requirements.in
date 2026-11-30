@@ -1,0 +1,24 @@
+# Stack from Project Brief section 09 (re-pinned: the pack's pins conflict, see README)
+langchain
+langchain-community
+langchain-openai
+langchain-chroma
+langchain-huggingface
+langgraph
+chromadb
+sentence-transformers
+pandas
+numpy
+scikit-learn
+fastapi
+uvicorn
+pydantic
+python-dotenv
+requests
+openai
+prometheus-client
+python-json-logger
+SQLAlchemy
+pytest
+tqdm
+PyYAML
