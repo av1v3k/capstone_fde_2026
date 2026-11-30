@@ -97,3 +97,4 @@ Never cut: the gate, guardrails, decision log, harness paths, PRD revision.
 | Date | Finished since yesterday | Doing today | Blocked by |
 |---|---|---|---|
 | 30 Nov 2026 | Stages 1–3 drafts; environment set up and smoke-tested | Re-planned to 10 h/week × 4 weeks | — |
+| 30 Nov 2026 (Week 1 done) | B-02 ingest, B-03/04 retrieval (3 chunkings compared), B-06 classifier, B-05 harness + validation run, 17 tests | Next: Week 2 — B-07/10 routing threshold + decision log, B-08 generation | Free Gemma models rate-limited; fallback `openrouter/free` |

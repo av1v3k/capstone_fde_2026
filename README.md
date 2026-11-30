@@ -1,6 +1,6 @@
 # CloudServe Support Resolution System — Capstone
 
-Forward Deployed AI Engineering capstone. Status: **discovery and requirements complete (v1 drafts); build not started.**
+Forward Deployed AI Engineering capstone. Status: **Week 1 of the build done**: ingest, retrieval, classifier, evaluation harness with stub routing. Generation, guardrails and the decision log come in Week 2.
 
 ## What this will be
 A pipeline that ingests support tickets from four channels, classifies intent and urgency with calibrated confidence, retrieves from CloudServe's 29 reviewed KB articles, and either sends a cited, guardrailed answer or escalates with a context packet. Every decision is logged. See `docs/workbooks/` for the evidence and requirements behind it.
@@ -11,7 +11,6 @@ A pipeline that ingests support tickets from four channels, classifies intent an
 | `docs/workbooks/` | Stage 1–5 workbooks (Markdown source; .docx copies in the submission folder) |
 | `scripts/discovery_stats.py` | Reproduces every Stage 1 figure: `python3 -I scripts/discovery_stats.py <path>/development_tickets.json` |
 | `scripts/discovery_stats_extra.py` | Effort split, fluency, urgency, PII/injection scans: args `dev ground_truth validation documentation` |
-| `src/`, `evaluation/`, `tests/`, `prompts/` | Build skeleton (week two) |
 
 ## Setup
 Requires Python 3.10+ (macOS system Python is 3.9, so use uv or Homebrew Python). Tested with 3.11.
@@ -29,11 +28,34 @@ The pack's `requirements.txt` (kept as `requirements.pack-original.txt`) cannot 
 The template's `MODEL_NAME` (Llama 3.1 8B) is no longer free on OpenRouter (30 Nov 2026). The default is `google/gemma-4-31b-it:free`, falling back to `openrouter/free` on 429. On 30 Nov both Gemma free models were rate-limited upstream, while `openrouter/free` answered in 0.5 s.
 Datasets are not committed. Point the tools at your copy of the capstone pack's `05_Datasets` folder.
 
-## Planned commands (Build Spec A9/A12)
+## Run it
+Set `DATA_DIR` in `.env` to the folder holding the capstone datasets. Then:
 ```bash
-python -m evaluation.harness --input <tickets.json> --output evaluation/results/
+# one-off: train the classifier from the development tickets (writes storage/models/, ~1 min)
+python -m scripts.train_classifier --tickets "$DATA_DIR/development_tickets.json"
+
+# full unattended run over any ticket file (A9/A10); a dated folder with results.jsonl, metrics.json, metrics.md is created
+python -m evaluation.harness --input "$DATA_DIR/validation_tickets.json" --output evaluation/results/
+
+# tests (A12) — use a small fixture corpus, need no datasets and no API key
 python -m pytest tests/ -v
+
+# optional: reproduce the chunking comparison behind docs/decisions.md D-02
+python -m scripts.compare_chunking --tickets "$DATA_DIR/development_tickets.json" --docs "$DATA_DIR/documentation.json"
 ```
+The Chroma index is built automatically on first use in `storage/chroma`.
+
+## Code map
+| File | Requirement | What it does |
+|---|---|---|
+| `src/ingest.py` | FR-01 | Normalises the four channels into one `Ticket`; never raises |
+| `src/retrieve.py` | FR-04 | Whole-article Chroma index, cosine scores, 0.30 relevance threshold |
+| `src/classify.py` | FR-02/03 | Calibrated intent + urgency, top-3 alternatives, fallback |
+| `src/route.py` | FR-05 | Week 1 stub: must-not intents, confidence threshold, retrieval present |
+| `src/pipeline.py` | FR-11 | One ticket end to end; any failure escalates instead of crashing |
+| `evaluation/harness.py` | FR-10 | `--input/--output`, metrics incl. fairness and calibration |
+| `docs/decisions.md` | — | Every design decision with its evidence |
+| `docs/runs/` | — | Copies of metrics reports referenced in the workbooks |
 
 ## Attribution
 Discovery scripts and workbook drafts were produced with AI assistance (Claude); declared in the report.

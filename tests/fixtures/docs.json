@@ -1,0 +1,8 @@
+[
+ {"doc_id": "DOC-T-AUTH", "title": "Resolving login failures", "category": "authentication", "applies_to": "Console",
+  "content": "# Resolving login failures\n\n**Applies to:** Console\n\n## Symptoms\n\n- Invalid credentials error on sign in\n\n## Resolution\n\n1. Wait thirty minutes for a locked account to unlock.\n2. Clear cookies and sign in again.",
+  "related_docs": [], "last_reviewed_days_ago": 0},
+ {"doc_id": "DOC-T-BILL", "title": "Understanding your invoice", "category": "billing", "applies_to": "Billing",
+  "content": "# Understanding your invoice\n\n**Applies to:** Billing\n\n## Symptoms\n\n- Invoice is higher than last month\n\n## Resolution\n\n1. Open the usage breakdown to see which service grew.\n2. Compare against your plan allowance.",
+  "related_docs": [], "last_reviewed_days_ago": 0}
+]
