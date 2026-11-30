@@ -33,8 +33,8 @@
 | 30 Nov 2026 | Ticket data analysis + interview synthesis (AI-assisted, declare) | 1 | _[ ]_ | Stage 1 workbook draft, `scripts/discovery_stats.py` | No |
 | 30 Nov 2026 | PRD v1, prompt library v1, sprint plan v1 (AI-assisted drafts) | 2–4 | _[ ]_ | Stage 2–4 drafts | Deadline + capacity unknown |
 
-| 30 Nov 2026 | B-02 ingest + B-03/04 retrieval, chunking comparison (AI-assisted, declare) | 5 | `src/ingest.py`, `src/retrieve.py`, decisions D-02/D-03 | No |
-| 30 Nov 2026 | B-06 classifier + calibration; B-05 harness; validation run; tests (AI-assisted, declare) | 5 | `src/classify.py`, `evaluation/harness.py`, `docs/runs/week1_validation_metrics.md`, 17 tests | No |
+| 30 Nov 2026 | B-02 ingest + B-03/04 retrieval, chunking comparison (AI-assisted, declare) | _[ ]_ (planned 5) | `src/ingest.py`, `src/retrieve.py`, decisions D-02/D-03 | No |
+| 30 Nov 2026 | B-06 classifier + calibration; B-05 harness; validation run; tests (AI-assisted, declare) | _[ ]_ (planned 5) | `src/classify.py`, `evaluation/harness.py`, `docs/runs/week1_validation_metrics.md`, 17 tests | No |
 
 ## 4. Week 2: daily entries
 
