@@ -103,5 +103,5 @@ Evidence references use the Stage 1 workbook: **S1 §n** = section, **D1–D6** 
 | Q1 | Should billing and data-residency questions ever auto-respond, given Daniel's concern but labels allowing it? | Sets FR-05's must-not list | Marcus (role-played) / you | Before Stage 3 |
 | Q2 | What is the enterprise SLA, and must enterprise tickets always be seen by a human? | Enterprise is currently served worst (D3) | Marcus | Before Stage 3 |
 | Q3 | Is there agent hands-on time data? | Effort estimates rely on elapsed time | Marcus | Week 2 |
-| Q4 | Which free model on OpenRouter/Groq is reliable enough for JSON output at this volume? | A-4, rate limits | You | Week 2 day 1 |
+| Q4 | Which free model on OpenRouter/Groq is reliable enough for JSON output at this volume? (30 Nov 2026: pack default Llama 3.1 8B is now paid; candidates `google/gemma-4-31b-it:free`, `google/gemma-4-26b-a4b-it:free`) | A-4, rate limits, NFR-07 cost | You | Week 2 day 1 |
 | Q5 | What is your actual submission deadline? (Pack says 13 Sep; instructions.txt says 22 Nov 2026; today is 30 Nov) | Drives Stage 4 schedule | You | Now |

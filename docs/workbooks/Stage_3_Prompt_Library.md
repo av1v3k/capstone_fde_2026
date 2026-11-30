@@ -7,7 +7,7 @@
 | Based on | Stage 2 PRD v1.0 |
 | Date | 30 November 2026 |
 | Status | Draft — prompts are untested until the build; version numbers change on every text edit |
-| Model (generation) | `MODEL_NAME` from `.env` (pack default `meta-llama/llama-3.1-8b-instruct` via OpenRouter) — confirm a free model (PRD Q4) |
+| Model (generation) | `MODEL_NAME` from `.env`. Checked on openrouter.ai, 30 Nov 2026: the pack default `meta-llama/llama-3.1-8b-instruct` is **no longer free** (~$0.05 per million input tokens). Proposed free model: `google/gemma-4-31b-it:free` (supports JSON response format), fallback `google/gemma-4-26b-a4b-it:free`. Free models change often, so re-check before the build. |
 | Embeddings | `all-MiniLM-L6-v2` (local) |
 
 **Design choice recorded here:** intent and urgency classification is done **without an LLM prompt**, using a logistic-regression classifier on MiniLM embeddings trained on the development set, with probability calibration. Reason: FR-03 requires calibrated confidence and FR-05 requires determinism; LLM self-reported confidence is neither. LLM prompts are used only for drafting, summarising and checking.

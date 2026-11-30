@@ -19,6 +19,7 @@ python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
 cp .env.example .env   # then add your own key; .env is gitignored
 ```
+Note: the template's `MODEL_NAME` (Llama 3.1 8B) is no longer free on OpenRouter as of 30 Nov 2026. Set `MODEL_NAME=google/gemma-4-31b-it:free` (or another `:free` model) in your own `.env`.
 Datasets are not committed. Point the tools at your copy of the capstone pack's `05_Datasets` folder.
 
 ## Planned commands (Build Spec A9/A12)
