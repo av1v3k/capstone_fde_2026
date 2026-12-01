@@ -13,10 +13,12 @@ A pipeline that ingests support tickets from four channels, classifies intent an
 | `scripts/discovery_stats_extra.py` | Effort split, fluency, urgency, PII/injection scans: args `dev ground_truth validation documentation` |
 
 ## Setup
-Requires Python 3.10+ (macOS system Python is 3.9, so use uv or Homebrew Python). Tested with 3.11.
+Requires Python 3.11 (the brief asks for 3.10+; the dependency lock is built and tested on 3.11). macOS ships 3.9, so use uv or Homebrew Python.
 ```bash
-uv venv --python 3.11 .venv && source .venv/bin/activate
-uv pip install -r requirements.txt        # or: python -m pip install -r requirements.txt
+python3 -m venv .venv && source .venv/bin/activate   # python3 must be 3.11 (the lock is built for 3.11); or: uv venv --python 3.11 .venv
+python -m pip install -r requirements.txt
+# with uv instead of pip:  uv pip install -r requirements.txt --index-strategy unsafe-best-match
+# (requirements.txt adds the PyTorch CPU index so Linux gets CPU-only torch; uv needs the flag to also use PyPI)
 cp .env.example .env   # then add your own key; .env is gitignored
 ```
 Check the setup: `python scripts/smoke_test.py` makes one real model call and loads the embedding model. It never prints the key.
@@ -54,6 +56,16 @@ The Chroma index is built automatically on first use in `storage/chroma`. Model 
 
 **Kill switch:** set `AUTO_RESPOND_ENABLED=false` in `.env` (or the environment) and every ticket escalates. **Try a guardrail:** run the harness on `evaluation/guardrail_tickets.json`.
 
+### API and monitoring
+```bash
+python -m src.api                      # http://127.0.0.1:8000/docs ; POST /tickets ; metrics at /metrics/
+docker compose -f monitoring/docker-compose.yml up   # Prometheus :9090, Grafana :3000 (dashboard "CloudServe support")
+python -m evaluation.harness --input ... --output ... --metrics-port 8001   # expose metrics during a batch run
+```
+
+### Continuous integration
+`.github/workflows/ci.yml` runs the test suite and a credential check on every push and pull request. No secrets are needed.
+
 ## Code map
 | File | Requirement | What it does |
 |---|---|---|
@@ -67,6 +79,9 @@ The Chroma index is built automatically on first use in `storage/chroma`. Model 
 | `src/llm.py` | FR-11 | OpenRouter client: timeout, backoff, fallback model, cache, circuit breaker |
 | `src/logging_store.py` | FR-09 | SQLite decision log, one row per stage, reconciliation |
 | `src/pipeline.py` | FR-11 | One ticket end to end; any failure escalates instead of crashing |
+| `src/api.py` | FR-13 | FastAPI app |
+| `src/monitoring.py` | — | Prometheus metrics; dashboard in `monitoring/` |
+| `docs/governance.md` | — | Risk register, fairness audit, incident procedure, kill switch |
 | `prompts/` | — | Versioned prompt files; version is logged with each decision |
 | `evaluation/harness.py` | FR-10 | `--input/--output`, metrics incl. fairness and calibration |
 | `docs/decisions.md` | — | Every design decision with its evidence |

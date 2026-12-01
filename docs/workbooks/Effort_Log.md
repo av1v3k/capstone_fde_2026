@@ -47,6 +47,8 @@
 
 | Date | Task | Stage | Hours | What it produced | Blocked by anything? |
 |---|---|---|---|---|---|
+| 1 Dec 2026 | Answerability experiments; API; monitoring; CI (AI-assisted, declare) | 5 | _[ ]_ (planned 5) | D-14, `src/api.py`, `monitoring/`, `.github/workflows/ci.yml` | Groq daily token allowance |
+| 1 Dec 2026 | Gate from fresh clone; governance + fairness; PRD v2; Stage 5 (AI-assisted, declare) | 5 | _[ ]_ (planned 5) | `docs/runs/week3_gate_fresh_clone_metrics.md`, `docs/governance.md`, PRD v2 | No |
 
 ## 5b. Week 4: daily entries
 

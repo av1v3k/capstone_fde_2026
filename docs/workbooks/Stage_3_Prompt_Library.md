@@ -44,7 +44,7 @@
 | How you know it worked | Parses; every `doc_id` ∈ retrieved set; covers ground-truth `must_mention`; contains no `must_not_claim` |
 | Known weaknesses | Small models may paraphrase beyond the passage; may over-set `unsure` on non-fluent text |
 | Injection defence | Ticket wrapped in `<ticket>` tags and declared as data; instructions repeated after the ticket; output schema fixed |
-| Change history | 1.0 — initial. 1.1 (Week 2) — passages are whole articles (decision D-02); max 3 passages to fit free-tier models; added "do not ask for passwords or keys"; `unsure` became a routing input (D-07); closing `</ticket>` tags in customer text are neutralised in code before insertion |
+| Change history | 1.0 — initial. 1.1 (Week 2) — passages are whole articles (decision D-02); max 3 passages to fit free-tier models; added "do not ask for passwords or keys"; `unsure` became a routing input (D-07); closing `</ticket>` tags in customer text are neutralised in code before insertion. v1.2 (Week 3, **rejected**) — added an explicit fit check with five criteria; on 39 dev tickets it marked 0 unsure in both groups, so it was reverted to v1.1 (D-14; `scripts/eval_answerability.py`) |
 
 ```
 SYSTEM:
