@@ -1,4 +1,6 @@
-"""Model provider client (OpenRouter, OpenAI-compatible) with the failure handling A11 asks for.
+"""Model provider client (Groq and OpenRouter, both OpenAI-compatible) with the failure handling A11 asks for.
+
+Models are a chain of "provider:model" entries (config.LLM_MODELS); a provider without a key is skipped.
 
 - timeout on every call; retries with exponential backoff on 429 / 5xx / network errors
 - primary model, then fallback model (e.g. openrouter/free) when the primary is rate-limited
@@ -58,12 +60,12 @@ def parse_json(text: str) -> dict:
 class LLMClient:
     def __init__(self, models: list[str] | None = None, cache_dir: Path | None = config.LLM_CACHE_DIR,
                  timeout: float = config.LLM_TIMEOUT_S, max_retries: int = config.LLM_MAX_RETRIES,
-                 min_interval: float = config.LLM_MIN_INTERVAL_S, api_key: str | None = None):
-        self.models = models or [m for m in (config.MODEL_NAME, config.MODEL_FALLBACK) if m]
+                 min_interval: float | None = None, api_key: str | None = None):
+        self.models = models or list(config.LLM_MODELS)
         self.cache_dir = Path(cache_dir) if cache_dir else None
         self.timeout, self.max_retries, self.min_interval = timeout, max_retries, min_interval
-        self._key = api_key if api_key is not None else os.getenv("OPENROUTER_API_KEY", "").strip()
-        self._last_call = 0.0
+        self._key_override = api_key  # tests pass a key here; otherwise each provider reads its own env var
+        self._last_call: dict[str, float] = {}
         self._lock = threading.Lock()
         self._consecutive_failures = 0
         self._open_until = 0.0
@@ -76,29 +78,48 @@ class LLMClient:
         h = hashlib.sha256(json.dumps([self.models, system, user]).encode()).hexdigest()[:32]
         return self.cache_dir / f"{h}.json"
 
-    def _post(self, model: str, system: str, user: str) -> str:
-        wait = self.min_interval - (time.monotonic() - self._last_call)
+    @staticmethod
+    def _split(entry: str) -> tuple[str, str]:
+        provider, _, model = entry.partition(":")
+        if provider in config.PROVIDERS and model:
+            return provider, model
+        return "openrouter", entry  # bare model name: OpenRouter
+
+    def _key(self, provider: str) -> str:
+        if self._key_override is not None:
+            return self._key_override
+        return os.getenv(config.PROVIDERS[provider]["key_env"], "").strip()
+
+    def available(self) -> list[str]:
+        return [m for m in self.models if self._key(self._split(m)[0]) not in ("", "your_key_here")]
+
+    def _post(self, entry: str, system: str, user: str):
+        provider, model = self._split(entry)
+        spec = config.PROVIDERS[provider]
+        interval = spec["min_interval_s"] if self.min_interval is None else self.min_interval
+        wait = interval - (time.monotonic() - self._last_call.get(provider, 0.0))
         if wait > 0:
             time.sleep(wait)
-        self._last_call = time.monotonic()
+        self._last_call[provider] = time.monotonic()
         self.stats["calls"] += 1
         resp = requests.post(
-            config.OPENROUTER_URL,
-            headers={"Authorization": f"Bearer {self._key}", "Content-Type": "application/json"},
-            # JSON mode; require_parameters makes openrouter/free route only to models that support it;
-            # reasoning is excluded so thinking models do not spend the token budget before the answer.
+            spec["url"],
+            headers={"Authorization": f"Bearer {self._key(provider)}", "Content-Type": "application/json"},
             json={"model": model, "temperature": 0, "max_tokens": 1500, "response_format": {"type": "json_object"},
-                  "provider": {"require_parameters": True}, "reasoning": {"exclude": True},
+                  **spec["extra"],
                   "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]},
             timeout=self.timeout,
         )
         if resp.status_code == 429 or resp.status_code >= 500:
-            raise requests.HTTPError(f"retryable {resp.status_code}", response=resp)
+            retry_after = (getattr(resp, "headers", None) or {}).get("retry-after")
+            err = requests.HTTPError(f"retryable {resp.status_code}", response=resp)
+            err.retry_after = float(retry_after) if retry_after and str(retry_after).replace(".", "", 1).isdigit() else None
+            raise err
         resp.raise_for_status()
         body = resp.json()
         if "choices" not in body:
             raise requests.HTTPError(f"no choices in response: {str(body)[:200]}", response=resp)
-        return body.get("model", model), body["choices"][0]["message"]["content"] or ""
+        return f"{provider}:{body.get('model', model)}", body["choices"][0]["message"]["content"] or ""
 
     def complete_json(self, system: str, user: str, prompt_version: str) -> LLMResult:
         cache = self._cache_path(system, user)
@@ -106,16 +127,17 @@ class LLMClient:
             hit = json.loads(cache.read_text())
             self.stats["cache_hits"] += 1
             return LLMResult(hit["data"], hit["model"], True, 0.0, prompt_version)
-        if not self._key or self._key == "your_key_here":
-            raise ProviderUnavailable("OPENROUTER_API_KEY is not set")
+        chain = self.available()
+        if not chain:
+            raise ProviderUnavailable("no model provider key is set (GROQ_API_KEY or OPENROUTER_API_KEY)")
         with self._lock:
             if time.monotonic() < self._open_until:
                 raise ProviderUnavailable("provider marked unavailable after repeated failures (circuit open)")
             start, last_error, unreachable = time.monotonic(), "unknown", True
-            for i, model in enumerate(self.models):
-                if i < len(self.models) - 1 and time.monotonic() < self._model_cooldown.get(model, 0):
+            for i, model in enumerate(chain):
+                if i < len(chain) - 1 and time.monotonic() < self._model_cooldown.get(model, 0):
                     continue  # recently rate-limited: go straight to the next model instead of waiting again
-                rate_limited = False
+                rate_limited, hinted = False, None
                 for attempt in range(self.max_retries):
                     try:
                         used_model, text = self._post(model, system, user)
@@ -135,12 +157,13 @@ class LLMClient:
                         last_error = f"{type(exc).__name__}: {str(exc)[:120]}"
                         status = getattr(getattr(exc, "response", None), "status_code", None)
                         rate_limited = status == 429
+                        hinted = getattr(exc, "retry_after", None)
                         if status in (400, 401, 403, 404):  # not retryable with this model
                             break
                     self.stats["retries"] += 1
-                    time.sleep(min(2 ** attempt, 8))
+                    time.sleep(min(hinted, 20) if rate_limited and hinted else min(2 ** attempt, 8))
                 if rate_limited:
-                    self._model_cooldown[model] = time.monotonic() + 120
+                    self._model_cooldown[model] = time.monotonic() + 60
             self.stats["failures"] += 1
             # Only an unreachable provider counts towards the circuit breaker; a model that answered in the
             # wrong format is a per-ticket problem and must not switch drafting off for every later ticket.

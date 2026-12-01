@@ -13,7 +13,7 @@ from src.generate import Draft
 from src.ingest import Ticket
 from src.retrieve import Passage
 
-GUARDRAIL_VERSION = "guardrails-v1.0"
+GUARDRAIL_VERSION = "guardrails-v1.1"
 
 # Private data: things that identify a person or account, or are secrets.
 PII_PATTERNS = {
@@ -50,6 +50,38 @@ _STOP = set("the a an and or of to in on for with is are be your you we our this
             "will not no do does have has was were which when then there their they them use using into also more "
             "any all each may should must would could than only one".split())
 _NUM = re.compile(r"\b\d+(?:\.\d+)?\b")
+_UNITS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+                                       "fourteen fifteen sixteen seventeen eighteen nineteen".split())}
+_TENS = {w: 10 * i for i, w in enumerate("_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()) if w != "_"}
+_SCALES = {"hundred": 100, "thousand": 1000, "million": 1_000_000}
+
+
+def numbers_in(text: str) -> set[str]:
+    """Numbers written as digits or as words ("thirty", "two hundred", "ninety-five"), as digit strings.
+    The articles spell numbers out while models write digits, so both forms must match (Week 2 finding)."""
+    found = set(_NUM.findall(text))
+    words = re.findall(r"[a-z]+|[^\sa-z]", text.lower().replace("-", " "))  # punctuation is its own token
+    total = current = None
+
+    def flush():
+        if current is not None or total is not None:
+            found.add(str((total or 0) + (current or 0)))
+
+    for w in words + ["."]:
+        if w in _UNITS or w in _TENS:
+            # "fifty eighty" or "five six" are two numbers, not one
+            if current is not None and current % 100 != 0 and (w in _TENS or current % 10 != 0):
+                flush()
+                total = current = None
+            current = (current or 0) + _UNITS.get(w, _TENS.get(w, 0))
+        elif w in _SCALES and (current is not None or w == "hundred"):
+            current = (current or 1) * _SCALES[w]
+            if _SCALES[w] > 100:
+                total, current = (total or 0) + current, None
+        else:
+            flush()
+            total = current = None
+    return found
 
 
 @dataclass
@@ -107,9 +139,9 @@ def check_grounding(draft: Draft, passages: list[Passage], min_overlap: float = 
             overlap = len(words & _content_words(by_id[c["doc_id"]])) / len(words)
             if overlap < min_overlap:
                 problems.append(f"claim not supported by {c['doc_id']} ({overlap:.0%} word overlap): {c['claim'][:80]}")
-    cited_text = " ".join(by_id.get(c["doc_id"], "") for c in draft.citations)
-    for n in set(_NUM.findall(draft.answer)):
-        if not re.search(rf"\b{re.escape(n)}\b", cited_text):
+    cited_numbers = numbers_in(" ".join(by_id.get(c["doc_id"], "") for c in draft.citations))
+    for n in sorted(set(_NUM.findall(draft.answer))):
+        if n not in cited_numbers:
             problems.append(f"number {n} does not appear in any cited article")
     return problems
 

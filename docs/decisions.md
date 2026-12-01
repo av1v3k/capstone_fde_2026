@@ -57,3 +57,17 @@ Each entry: decision, evidence, trade-off, and the requirement it serves. Dates 
 - **Changes made:** model-written escalation summaries (PR-02) are now off by default (`ESCALATION_SUMMARY_LLM=false`); packets use the template summary, which needs no call. Drafting stays on. Cached replies make reruns free.
 - **Still open (owner: student):** a provider whose free tier covers a 120-ticket run (Groq is the other provider the brief names), or accepting that the graded run degrades to escalation when the cap is hit, which the Build Spec says is not held against the submission. Paying for credits is excluded by the project rules.
 - **This run also confirmed the degradation path (A11):** the circuit breaker kept the run moving (240 s for 80 tickets) instead of stalling on a dead provider.
+
+## D-11 Groq first, OpenRouter as fallback (NFR-07, resolves D-10) — Week 2
+- **Decision:** model chain `groq:openai/gpt-oss-120b → groq:qwen/qwen3.8-27b → openrouter:google/gemma-4-31b-it:free → openrouter:openrouter/free` (`LLM_MODELS` overrides). A provider without a key is skipped, so either key alone works.
+- **Evidence:** Groq free tier allows 1,000 requests/day and 8,000 tokens/minute; our drafting prompt uses ~1,300 tokens and returned valid JSON in ~1 s on both Groq models. Calls to Groq are spaced 8 s apart to stay under the token limit, and `retry-after` is honoured on 429.
+- **Result:** validation run of 80 tickets used 92 model calls (60 drafts + escalation summaries), 0 failures, 0 fallbacks, 734 s. Model-written escalation summaries are back on by default when a Groq key is present.
+
+## D-12 Grounding must match numbers written as words — Week 2 fix
+- **Evidence:** the first Groq run blocked 14 drafts; 11 were false positives because the articles write "thirty seconds" and "fifty, eighty and ninety-five per cent" while the model writes 30, 50, 80, 95.
+- **Fix:** `numbers_in()` in `src/guardrails.py` reads number words as digits (guardrails v1.1, with tests). Rerun on the cached drafts: 2 blocked (1 claim with 43% word overlap, 1 commitment), 58 sent.
+
+## D-13 The drafting gate does not yet recognise unanswerable tickets; non-fluent tickets are most affected — Week 2 finding
+- **Evidence** (`docs/runs/week2_validation_metrics.md`): the model marked **0 of 60** drafts as unsure. 15 tickets were answered automatically that a senior agent would escalate (auto precision 74.1%); all are labelled not answerable from the documentation. **7 of the 15 are non-fluent tickets** (7 of 19 non-fluent vs 8 of 61 fluent), giving a 27.7-point routing-accuracy gap by fluency, far over the 5-point condition. Retrieval itself is not the cause (non-fluent hit@3 100%).
+- **Reading:** the article covers the general topic, so the model writes a confident generic answer; non-fluent tickets give fewer of the specific details that would show the article does not fit. This is the "confident and wrong" risk Marcus named, and it falls unevenly.
+- **Next (Week 3, before the gate run):** PR-01 v1.2 asks the model to check that the article addresses the customer's specific situation and to say unsure otherwise; measure the effect on these 15 tickets and on the fluency gap. If it does not close, auto-answering stays off for the affected intents or for low P(auto) non-fluent tickets, and the gap is reported.

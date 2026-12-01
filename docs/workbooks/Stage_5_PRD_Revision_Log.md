@@ -42,7 +42,8 @@ Copied from PRD v1.0 §7. Fill "Did it hold?" from evidence only.
 |---|---|---|
 | FR-05 routing | Stub router auto-answered 18 validation tickets that should escalate (auto precision 72.3%); 17 of 18 labelled not answerable from docs. Retrieval score cannot separate answerable from unanswerable (D-03). | Add an answerability signal (grounded draft "unsure" + grounding guardrail) as a routing condition |
 | FR-12 urgency ordering | Urgency not predictable from text (D-04) | Downgrade from ordering by predicted urgency to "order by age, flag predicted-high for review", or drop |
-| NFR-07 cost (free tier) | OpenRouter allows 50 free-model requests/day without credits; a 120-ticket run needs more (decisions D-10). Week 2 run: 50 of 80 tickets escalated because the cap was hit. | Add a per-run call budget; model-written escalation summaries off by default; choose a provider whose free tier fits, or state the cap as a known limit |
+| NFR-07 cost (free tier) | OpenRouter allows 50 free-model requests/day without credits; a run needs more (D-10): 50 of 80 tickets escalated on the cap. Switched to Groq first (1,000/day): 80 tickets, 92 calls, 0 failures (D-11). | Name Groq as primary provider with OpenRouter fallback; state run time (~12 min / 80 tickets) |
+| FR-05 / NFR-06 answerability and fairness | Model marked 0 of 60 drafts unsure; 15 tickets auto-answered that should escalate, 7 of them non-fluent; 27.7-pt fluency gap (D-13) | Strengthen the answerability check (PR-01 v1.2); add the fluency gap as a release condition for auto-answering |
 | FR-05 routing (cost ratio) | No routing threshold reaches 90% auto precision from text alone (D-07) | Record the 3:1 wrong-answer cost ratio as a client-approved parameter |
 | FR-03 calibration check | 0.8–1.0 band well calibrated; lower bands have too few tickets (n = 2 and 6) to verify | Require calibration only for bands with ≥ 20 tickets; report n |
 

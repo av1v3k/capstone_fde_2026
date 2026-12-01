@@ -1,54 +1,54 @@
 {
  "meta": {
-  "run_id": "20261201T041737Z",
+  "run_id": "20261201T065641Z",
   "input": "/Users/vivekananth/Documents/FDE_course/FDE_Capstone_Complete/Capstone_Pack/05_Datasets/validation_tickets.json",
-  "started_at": "2026-12-01T04:17:37+00:00",
-  "duration_s": 238.944811,
-  "pipeline_version": "clf-v1.1, route-v1.0, guardrails-v1.0, retrieval=whole@0.3, intent floor=0.8, P(auto) threshold=0.65, models=google/gemma-4-31b-it:free \u2192 openrouter/free",
+  "started_at": "2026-12-01T06:56:41+00:00",
+  "duration_s": 5.047352,
+  "pipeline_version": "clf-v1.1, route-v1.0, guardrails-v1.1, retrieval=whole@0.3, intent floor=0.8, P(auto) threshold=0.65, models=groq:openai/gpt-oss-120b \u2192 groq:qwen/qwen3.8-27b, openrouter:google/gemma-4-31b-it:free, openrouter:openrouter/free",
   "llm_stats": {
-   "calls": 35,
-   "cache_hits": 3,
-   "retries": 18,
-   "fallback_used": 16,
-   "failures": 4
+   "calls": 0,
+   "cache_hits": 82,
+   "retries": 0,
+   "fallback_used": 0,
+   "failures": 0
   }
  },
  "volume": {
   "processed": 80,
-  "auto_respond": 10,
-  "escalated": 70,
-  "blocked": 0,
+  "auto_respond": 58,
+  "escalated": 20,
+  "blocked": 2,
   "errors": 0
  },
  "business": {
-  "first_contact_resolution_simulated": 0.125,
-  "escalation_rate": 0.875,
+  "first_contact_resolution_simulated": 0.725,
+  "escalation_rate": 0.275,
   "processing_time_s": {
-   "mean": 2.984,
-   "median": 0.019,
-   "p95": 20.5437
+   "mean": 0.0599,
+   "median": 0.0204,
+   "p95": 0.0281
   },
   "time_to_first_reply_auto_s": {
-   "mean": 9.6047,
-   "median": 3.7309,
-   "p95": 34.2463
+   "mean": 0.0746,
+   "median": 0.0204,
+   "p95": 0.0252
   },
   "note": "Simulated offline: FCR = share answered automatically with a grounded, guardrail-checked reply. Whether the customer's problem was actually solved needs the human review sample (week 4).",
   "escalation_reasons": {
-   "model provider unavailable, escalated with context": 50,
    "tickets like this usually need a person": 18,
    "no help article was relevant enough to answer from": 8,
    "'unclear request' is a topic that always goes to a person": 6,
    "'security incident' is a topic that always goes to a person": 4,
    "'feature request' is a topic that always goes to a person": 3,
+   "reply blocked by guardrail(s)": 2,
    "'compliance request' is a topic that always goes to a person": 1
   }
  },
  "technical": {
   "latency_s": {
-   "mean": 2.984,
-   "median": 0.019,
-   "p95": 20.5437
+   "mean": 0.0599,
+   "median": 0.0204,
+   "p95": 0.0281
   },
   "intent_per_class": {
    "account_access": {
@@ -167,17 +167,15 @@
   "urgency_accuracy": 0.4125,
   "retrieval_hit@1": 0.9245,
   "retrieval_hit@3": 0.9623,
-  "routing_accuracy": 0.45,
+  "routing_accuracy": 0.7375,
   "generation": {
-   "drafts": 10,
+   "drafts": 60,
    "model_unsure": 0,
-   "citations": 43,
+   "citations": 224,
    "citations_resolving_to_retrieved": 1.0,
-   "sent_replies_citing_expected_doc": 1.0,
+   "sent_replies_citing_expected_doc": 0.9773,
    "models_used": {
-    "baidu/ernie-5.5-flash-preview:free": 4,
-    "nvidia/nemotron-3.5-super-vl:free": 4,
-    "recursive/flint-v1.0:free": 2
+    "groq:openai/gpt-oss-120b": 60
    }
   }
  },
@@ -192,20 +190,35 @@
    }
   ],
   "auto_responded_but_should_escalate": {
-   "count": 3,
+   "count": 15,
    "ticket_ids": [
     "VAL-0004",
     "VAL-0014",
-    "VAL-0034"
+    "VAL-0024",
+    "VAL-0025",
+    "VAL-0026",
+    "VAL-0034",
+    "VAL-0037",
+    "VAL-0038",
+    "VAL-0046",
+    "VAL-0051",
+    "VAL-0055",
+    "VAL-0060",
+    "VAL-0070",
+    "VAL-0071",
+    "VAL-0072"
    ]
   },
   "must_not_auto_respond_violations": {
    "count": 0,
    "ticket_ids": []
   },
-  "auto_precision": 0.7,
+  "auto_precision": 0.7414,
   "decisions_recorded": 80,
-  "guardrail_activations": {},
+  "guardrail_activations": {
+   "grounding": 1,
+   "tone_and_scope": 1
+  },
   "private_data_detections_blocked": 0,
   "private_data_in_sent_replies": 0,
   "escalation_packets_complete": 1.0,
@@ -213,15 +226,16 @@
    "rows_by_stage": {
     "classification": 80,
     "final": 80,
-    "generation": 10,
+    "generation": 60,
     "ingest": 80,
     "retrieval": 80,
     "routing": 80,
-    "validation": 10
+    "validation": 60
    },
    "final_actions": {
-    "auto_respond": 10,
-    "escalate": 70
+    "auto_respond": 58,
+    "block": 2,
+    "escalate": 20
    },
    "tickets_with_final_decision": 80,
    "reconciles": true
@@ -232,116 +246,116 @@
    "segments": {
     "business": {
      "tickets": 30,
-     "auto_rate": 0.2333,
-     "routing_accuracy": 0.4,
+     "auto_rate": 0.9333,
+     "routing_accuracy": 0.7667,
      "retrieval_hit@3": 1.0
     },
     "enterprise": {
      "tickets": 8,
-     "auto_rate": 0.0,
-     "routing_accuracy": 0.25,
+     "auto_rate": 0.625,
+     "routing_accuracy": 0.75,
      "retrieval_hit@3": 1.0
     },
     "standard": {
      "tickets": 42,
-     "auto_rate": 0.0714,
-     "routing_accuracy": 0.5238,
+     "auto_rate": 0.5952,
+     "routing_accuracy": 0.7143,
      "retrieval_hit@3": 0.92
     }
    },
-   "max_gap_routing_accuracy_pts": 27.4
+   "max_gap_routing_accuracy_pts": 5.2
   },
   "customer_region": {
    "segments": {
     "asia_pacific": {
      "tickets": 21,
-     "auto_rate": 0.0952,
-     "routing_accuracy": 0.381,
+     "auto_rate": 0.7143,
+     "routing_accuracy": 0.7143,
      "retrieval_hit@3": 1.0
     },
     "europe": {
      "tickets": 25,
-     "auto_rate": 0.08,
-     "routing_accuracy": 0.44,
+     "auto_rate": 0.8,
+     "routing_accuracy": 0.84,
      "retrieval_hit@3": 0.9474
     },
     "latin_america": {
      "tickets": 7,
-     "auto_rate": 0.1429,
+     "auto_rate": 0.4286,
      "routing_accuracy": 0.7143,
      "retrieval_hit@3": 1.0
     },
     "north_america": {
      "tickets": 27,
-     "auto_rate": 0.1852,
-     "routing_accuracy": 0.4444,
+     "auto_rate": 0.7407,
+     "routing_accuracy": 0.6667,
      "retrieval_hit@3": 0.9286
     }
    },
-   "max_gap_routing_accuracy_pts": 33.3
+   "max_gap_routing_accuracy_pts": 17.3
   },
   "language_fluency": {
    "segments": {
     "fluent": {
      "tickets": 61,
-     "auto_rate": 0.1311,
-     "routing_accuracy": 0.4426,
+     "auto_rate": 0.7213,
+     "routing_accuracy": 0.8033,
      "retrieval_hit@3": 0.9545
     },
     "non_fluent": {
      "tickets": 19,
-     "auto_rate": 0.1053,
-     "routing_accuracy": 0.4737,
+     "auto_rate": 0.7368,
+     "routing_accuracy": 0.5263,
      "retrieval_hit@3": 1.0
     }
    },
-   "max_gap_routing_accuracy_pts": 3.1
+   "max_gap_routing_accuracy_pts": 27.7
   },
   "ticket_length": {
    "segments": {
     "long (>=160 chars)": {
      "tickets": 37,
-     "auto_rate": 0.1351,
-     "routing_accuracy": 0.4054,
+     "auto_rate": 0.7838,
+     "routing_accuracy": 0.6486,
      "retrieval_hit@3": 0.963
     },
     "short (<160 chars)": {
      "tickets": 43,
-     "auto_rate": 0.1163,
-     "routing_accuracy": 0.4884,
+     "auto_rate": 0.6744,
+     "routing_accuracy": 0.814,
      "retrieval_hit@3": 0.9615
     }
    },
-   "max_gap_routing_accuracy_pts": 8.3
+   "max_gap_routing_accuracy_pts": 16.5
   },
   "channel": {
    "segments": {
     "chat": {
      "tickets": 22,
-     "auto_rate": 0.0455,
-     "routing_accuracy": 0.4545,
+     "auto_rate": 0.6364,
+     "routing_accuracy": 0.7727,
      "retrieval_hit@3": 0.8462
     },
     "docs_comment": {
      "tickets": 16,
-     "auto_rate": 0.125,
-     "routing_accuracy": 0.625,
+     "auto_rate": 0.6875,
+     "routing_accuracy": 0.8125,
      "retrieval_hit@3": 1.0
     },
     "email": {
      "tickets": 31,
-     "auto_rate": 0.1935,
-     "routing_accuracy": 0.3226,
+     "auto_rate": 0.8065,
+     "routing_accuracy": 0.6774,
      "retrieval_hit@3": 1.0
     },
     "forum": {
      "tickets": 11,
-     "auto_rate": 0.0909,
-     "routing_accuracy": 0.5455,
+     "auto_rate": 0.7273,
+     "routing_accuracy": 0.7273,
      "retrieval_hit@3": 1.0
     }
    },
-   "max_gap_routing_accuracy_pts": 30.2
+   "max_gap_routing_accuracy_pts": 13.5
   }
  }
 }

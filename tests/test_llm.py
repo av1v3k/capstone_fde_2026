@@ -39,7 +39,7 @@ def test_rate_limited_primary_falls_back(monkeypatch):
         return Resp(429, {}) if json["model"] == "primary" else ok("fallback")
     monkeypatch.setattr(llm_mod.requests, "post", post)
     res = client().complete_json("s", "u", "PR-01 v1")
-    assert res.model == "fallback" and calls.count("primary") == 3
+    assert res.model == "openrouter:fallback" and calls.count("primary") == 3
 
 
 def test_total_outage_raises_provider_unavailable_and_opens_circuit(monkeypatch):
@@ -97,3 +97,24 @@ def test_bad_output_does_not_open_circuit(monkeypatch):
     for _ in range(4):
         with pytest.raises(ProviderUnavailable, match="all models failed"):
             c.complete_json("s", "u", "v")
+
+
+def test_provider_without_key_is_skipped(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "x")
+    seen = []
+
+    def post(url, json, **kw):
+        seen.append(url)
+        return ok(json["model"])
+    monkeypatch.setattr(llm_mod.requests, "post", post)
+    c = LLMClient(models=["groq:m1", "openrouter:m2"], cache_dir=None, min_interval=0)
+    res = c.complete_json("s", "u", "v")
+    assert res.model == "openrouter:m2" and all("openrouter" in u for u in seen)
+
+
+def test_groq_used_first_when_key_present(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "g")
+    monkeypatch.setattr(llm_mod.requests, "post", lambda url, json, **kw: ok(json["model"]))
+    res = LLMClient(models=["groq:m1", "openrouter:m2"], cache_dir=None, min_interval=0).complete_json("s", "u", "v")
+    assert res.model == "groq:m1"

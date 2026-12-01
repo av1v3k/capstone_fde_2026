@@ -48,15 +48,27 @@ def auto_respond_enabled() -> bool:
     return os.getenv("AUTO_RESPOND_ENABLED", "true").strip().lower() not in {"0", "false", "no", "off"}
 
 
-# Model provider (OpenRouter, OpenAI-compatible API)
+# Model providers (both OpenAI-compatible; both named in Project Brief §09). Decision D-11.
 OPENROUTER_URL = os.getenv("OPENROUTER_URL", "https://openrouter.ai/api/v1/chat/completions")
-MODEL_NAME = os.getenv("MODEL_NAME", "google/gemma-4-31b-it:free")
-MODEL_FALLBACK = os.getenv("MODEL_FALLBACK", "openrouter/free")
+PROVIDERS = {
+    "groq": {"url": "https://api.groq.com/openai/v1/chat/completions", "key_env": "GROQ_API_KEY",
+             "min_interval_s": float(os.getenv("GROQ_MIN_INTERVAL_S", "8")),  # free tier: 8,000 tokens/minute, ~1,300 per draft
+             "extra": {}},
+    "openrouter": {"url": OPENROUTER_URL, "key_env": "OPENROUTER_API_KEY",
+                   "min_interval_s": float(os.getenv("LLM_MIN_INTERVAL_S", "3.0")),  # ~20 requests/minute, 50/day
+                   # JSON-capable routes only; keep thinking models from spending the token budget
+                   "extra": {"provider": {"require_parameters": True}, "reasoning": {"exclude": True}}},
+}
+# Ordered "provider:model" chain. The first entries are tried first; later ones are fallbacks.
+_DEFAULT_CHAIN = ("groq:openai/gpt-oss-120b,groq:qwen/qwen3.8-27b,openrouter:google/gemma-4-31b-it:free,openrouter:openrouter/free"
+                  if os.getenv("GROQ_API_KEY") else "openrouter:google/gemma-4-31b-it:free,openrouter:openrouter/free")
+LLM_MODELS = [m.strip() for m in os.getenv("LLM_MODELS", _DEFAULT_CHAIN).split(",") if m.strip()]
+MODEL_NAME, MODEL_FALLBACK = LLM_MODELS[0], ", ".join(LLM_MODELS[1:])  # for reports
 LLM_TIMEOUT_S = float(os.getenv("LLM_TIMEOUT_S", "45"))
 LLM_MAX_RETRIES = int(os.getenv("LLM_MAX_RETRIES", "3"))
 LLM_MIN_INTERVAL_S = float(os.getenv("LLM_MIN_INTERVAL_S", "3.0"))  # free tier ~20 requests/minute
 LLM_CACHE_DIR = Path(os.getenv("LLM_CACHE_DIR", STORAGE_DIR / "llm_cache")).expanduser()
-ESCALATION_SUMMARY_LLM = os.getenv("ESCALATION_SUMMARY_LLM", "false").strip().lower() in {"1", "true", "yes", "on"}
+ESCALATION_SUMMARY_LLM = os.getenv("ESCALATION_SUMMARY_LLM", "true" if os.getenv("GROQ_API_KEY") else "false").strip().lower() in {"1", "true", "yes", "on"}
 DATABASE_PATH = Path(os.getenv("DATABASE_URL", f"sqlite:///{STORAGE_DIR / 'decisions.db'}").replace("sqlite:///", "")).expanduser()
 
 CHANNELS = ("email", "chat", "docs_comment", "forum")
