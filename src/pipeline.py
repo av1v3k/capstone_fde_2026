@@ -16,6 +16,7 @@ from src.guardrails import check_input, check_output
 from src.ingest import Ticket
 from src.llm import LLMClient, LLMOutputError, ProviderUnavailable
 from src.logging_store import DecisionLog
+from src.monitoring import observe
 from src.retrieve import Retriever
 from src.route import Decision, final_route, pre_route
 
@@ -94,7 +95,7 @@ class Pipeline:
                       requirement_ids=["FR-05", "FR-08", "FR-09"])
         except Exception:
             error = (error or "") + traceback.format_exc(limit=2)
-        return {
+        result = {
             "ticket_id": tid, "channel": ticket.channel, "customer_tier": ticket.customer_tier,
             "customer_region": ticket.customer_region, "language_fluency": ticket.language_fluency,
             "text_length": len(ticket.text), "received_at": ticket.received_at,
@@ -106,3 +107,5 @@ class Pipeline:
             "reply": reply, "escalation_packet": packet,
             "latency_s": round(time.perf_counter() - start, 4), "error": error, "labels": ticket.labels,
         }
+        observe(result)
+        return result

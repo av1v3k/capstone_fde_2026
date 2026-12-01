@@ -250,7 +250,11 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Run the support pipeline over a ticket file and write a metrics report.")
     ap.add_argument("--input", required=True, help="path to a ticket JSON file (dataset schema)")
     ap.add_argument("--output", required=True, help="directory for results; a dated sub-folder is created per run")
+    ap.add_argument("--metrics-port", type=int, default=None, help="optional: expose Prometheus metrics on this port during the run")
     args = ap.parse_args(argv)
+    if args.metrics_port:
+        from prometheus_client import start_http_server
+        start_http_server(args.metrics_port)
     out = run(args.input, args.output)
     print(f"report: {out / 'metrics.md'}")
 
