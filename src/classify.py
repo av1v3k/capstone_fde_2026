@@ -22,7 +22,7 @@ from src.ingest import Ticket
 
 FALLBACK_INTENT = "unclear_request"
 MODEL_FILE = "classifier.joblib"
-MODEL_VERSION = "clf-v1.0"
+MODEL_VERSION = "clf-v1.1"
 
 
 @dataclass
@@ -32,6 +32,7 @@ class Classification:
     urgency: str
     urgency_confidence: float
     alternatives: list[dict] = field(default_factory=list)
+    p_auto: float = 0.0  # calibrated probability that this ticket can be answered automatically (route head)
     fallback: bool = False
     model_version: str = MODEL_VERSION
 
@@ -45,10 +46,11 @@ def _make_model(labels: list[str]) -> CalibratedClassifierCV:
     return CalibratedClassifierCV(base, method="isotonic", cv=max(2, min(5, smallest)))
 
 
-def fit(texts: list[str], intents: list[str], urgencies: list[str]) -> dict:
+def fit(texts: list[str], intents: list[str], urgencies: list[str], routes: list[str]) -> dict:
+    """Three heads on the same embeddings: intent, urgency, and route (auto_respond vs escalate)."""
     X = embed(texts)
     return {"intent": _make_model(intents).fit(X, intents), "urgency": _make_model(urgencies).fit(X, urgencies),
-            "version": MODEL_VERSION}
+            "route": _make_model(routes).fit(X, routes), "version": MODEL_VERSION}
 
 
 def save(models: dict, model_dir: str | Path = MODEL_DIR) -> Path:
@@ -61,6 +63,8 @@ def save(models: dict, model_dir: str | Path = MODEL_DIR) -> Path:
 class Classifier:
     def __init__(self, model_dir: str | Path = MODEL_DIR, models: dict | None = None):
         self.models = models or joblib.load(Path(model_dir) / MODEL_FILE)
+        if "route" not in self.models:
+            raise RuntimeError("Classifier model is out of date. Retrain: python -m scripts.train_classifier --tickets ...")
 
     def predict_many(self, tickets: list[Ticket]) -> list[Classification]:
         out: list[Classification | None] = [None] * len(tickets)
@@ -69,6 +73,8 @@ class Classifier:
             X = embed([tickets[i].text for i in idx])
             pi, pu = self.models["intent"].predict_proba(X), self.models["urgency"].predict_proba(X)
             ci, cu = self.models["intent"].classes_, self.models["urgency"].classes_
+            pr = self.models["route"].predict_proba(X)
+            auto_col = list(self.models["route"].classes_).index("auto_respond")
             for row, i in enumerate(idx):
                 order = np.argsort(-pi[row], kind="stable")[:3]
                 u = int(np.argmax(pu[row]))
@@ -76,6 +82,7 @@ class Classifier:
                     intent=str(ci[order[0]]), intent_confidence=round(float(pi[row][order[0]]), 4),
                     urgency=str(cu[u]), urgency_confidence=round(float(pu[row][u]), 4),
                     alternatives=[{"intent": str(ci[j]), "confidence": round(float(pi[row][j]), 4)} for j in order],
+                    p_auto=round(float(pr[row][auto_col]), 4),
                 )
         return [c or Classification(FALLBACK_INTENT, 0.0, "medium", 0.0, [], fallback=True) for c in out]
 

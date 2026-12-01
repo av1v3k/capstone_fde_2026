@@ -1,7 +1,7 @@
 from src.classify import Classification
 from src.ingest import normalise
 from src.retrieve import Passage
-from src.route import route
+from src.route import pre_route as route
 
 
 def test_classification_has_confidence_and_alternatives(classifier):
@@ -27,8 +27,21 @@ def test_must_not_intent_always_escalates():
 
 def test_low_confidence_or_no_passages_escalates():
     t = normalise({"ticket_id": "L", "channel": "email", "body": "x"})
-    assert route(t, Classification("billing_query", 0.5, "low", 0.9), _p()).action == "escalate"
-    assert route(t, Classification("billing_query", 0.95, "low", 0.9), []).action == "escalate"
+    assert route(t, Classification("billing_query", 0.5, "low", 0.9, p_auto=0.9), _p()).action == "escalate"
+    assert route(t, Classification("billing_query", 0.95, "low", 0.9, p_auto=0.9), []).action == "escalate"
+
+
+def test_low_p_auto_escalates_and_high_passes():
+    t = normalise({"ticket_id": "P", "channel": "email", "body": "x"})
+    assert route(t, Classification("billing_query", 0.95, "low", 0.9, p_auto=0.3), _p(), threshold=0.65).action == "escalate"
+    assert route(t, Classification("billing_query", 0.95, "low", 0.9, p_auto=0.8), _p(), threshold=0.65).action == "auto_respond"
+
+
+def test_kill_switch_escalates_everything(monkeypatch):
+    monkeypatch.setenv("AUTO_RESPOND_ENABLED", "false")
+    t = normalise({"ticket_id": "K", "channel": "email", "body": "x"})
+    d = route(t, Classification("billing_query", 0.99, "low", 0.9, p_auto=0.99), _p(), threshold=0.5)
+    assert d.action == "escalate" and "kill switch" in d.reason
 
 
 def test_routing_is_deterministic(classifier, retriever):

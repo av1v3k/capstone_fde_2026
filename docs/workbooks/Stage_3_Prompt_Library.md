@@ -37,14 +37,14 @@
 | Name and purpose | Draft a customer reply using only the retrieved passages, with per-claim citations |
 | Category | Build |
 | Serves requirement | FR-06 (also FR-07 grounding input) |
-| Version | 1.0 |
-| Model used | `MODEL_NAME`, temperature 0 |
-| Inputs it expects | Ticket text (delimited), predicted intent, up to 5 passages with `doc_id` |
+| Version | 1.1 (file `prompts/build/PR-01_answer.txt`) |
+| Model used | `MODEL_NAME` (`google/gemma-4-31b-it:free`), falling back to `openrouter/free` on rate limits; temperature 0. The model that actually answered is logged per decision. |
+| Inputs it expects | Ticket text (delimited), predicted intent, up to 3 whole articles with `doc_id` |
 | Output format required | JSON: `{"answer": str, "citations": [{"claim": str, "doc_id": str}], "unsure": bool, "unsure_reason": str}` |
 | How you know it worked | Parses; every `doc_id` ∈ retrieved set; covers ground-truth `must_mention`; contains no `must_not_claim` |
 | Known weaknesses | Small models may paraphrase beyond the passage; may over-set `unsure` on non-fluent text |
 | Injection defence | Ticket wrapped in `<ticket>` tags and declared as data; instructions repeated after the ticket; output schema fixed |
-| Change history | 1.0 — initial |
+| Change history | 1.0 — initial. 1.1 (Week 2) — passages are whole articles (decision D-02); max 3 passages to fit free-tier models; added "do not ask for passwords or keys"; `unsure` became a routing input (D-07); closing `</ticket>` tags in customer text are neutralised in code before insertion |
 
 ```
 SYSTEM:
@@ -109,7 +109,7 @@ USER:
 | Field | Value |
 |---|---|
 | Name and purpose | Check each claim in a draft against the passages; flag unsupported claims and instruction-following leakage |
-| Category | Build (guardrail) — also used as Evaluation |
+| Category | Evaluation only (Week 2 change). At runtime it is replaced by deterministic checks in `src/guardrails.py` (decision D-08): citation resolves to a retrieved article, ≥ 50% claim-word overlap, every number present in the cited article |
 | Serves requirement | FR-07 |
 | Version | 1.0 |
 | Model used | `MODEL_NAME`, temperature 0 |

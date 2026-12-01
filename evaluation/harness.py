@@ -62,7 +62,9 @@ def compute_metrics(results: list[dict]) -> dict:
             "first_contact_resolution_simulated": _rate(len(auto), n),
             "escalation_rate": _rate(len(esc) + len(blocked), n),
             "processing_time_s": summary([r["latency_s"] for r in results]),
-            "note": "Simulated: FCR = share answered automatically. Real FCR also needs answer quality (week 2+).",
+            "time_to_first_reply_auto_s": summary([r["latency_s"] for r in auto]),
+            "note": "Simulated offline: FCR = share answered automatically with a grounded, guardrail-checked reply. "
+                    "Whether the customer's problem was actually solved needs the human review sample (week 4).",
         },
         "technical": {"latency_s": summary([r["latency_s"] for r in results])},
         "governance": {},
@@ -92,6 +94,43 @@ def compute_metrics(results: list[dict]) -> dict:
         m["governance"]["must_not_auto_respond_violations"] = {"count": len(must_not), "ticket_ids": must_not}
         m["governance"]["auto_precision"] = _rate(len(auto) - len(wrong_auto), len(auto))
     m["governance"]["decisions_recorded"] = sum(r["decision"]["action"] in {"auto_respond", "escalate", "block"} for r in results)
+    activations: dict[str, int] = defaultdict(int)
+    pii = 0
+    for r in results:
+        for stage in ("input", "output"):
+            g = (r.get("guardrails") or {}).get(stage) or {}
+            for name in g.get("failed", []):
+                activations[name] += 1
+                pii += name == "private_data"
+    m["governance"]["guardrail_activations"] = dict(sorted(activations.items()))
+    m["governance"]["private_data_detections_blocked"] = pii
+    m["governance"]["private_data_in_sent_replies"] = sum(
+        bool(r.get("reply")) and bool(((r.get("guardrails") or {}).get("output") or {}).get("findings", {}).get("private_data"))
+        for r in results)
+    drafted = [r for r in results if r.get("draft")]
+    cites = [c for r in drafted for c in r["draft"]["citations"]]
+    retrieved = lambda r: {p["doc_id"] for p in r["passages"]}
+    m["technical"]["generation"] = {
+        "drafts": len(drafted),
+        "model_unsure": sum(r["draft"]["unsure"] for r in drafted),
+        "citations": len(cites),
+        "citations_resolving_to_retrieved": _rate(sum(c["doc_id"] in retrieved(r) for r in drafted for c in r["draft"]["citations"]), len(cites)),
+        "sent_replies_citing_expected_doc": _rate(
+            sum(bool(set(r["labels"].get("expected_doc_ids") or []) & {c["doc_id"] for c in r["draft"]["citations"]})
+                for r in auto if r.get("draft") and r["labels"].get("expected_doc_ids")),
+            sum(1 for r in auto if r.get("draft") and r["labels"].get("expected_doc_ids"))),
+        "models_used": dict(sorted(defaultdict(int, {k: sum(1 for r in drafted if r["draft"]["model"] == k)
+                                                    for k in {r["draft"]["model"] for r in drafted}}).items())),
+    }
+    esc_all = [r for r in results if r["decision"]["action"] in ("escalate", "block")]
+    need = ("summary", "customer_goal", "uncertainty", "suggested_next_step", "sources", "reasons")
+    m["governance"]["escalation_packets_complete"] = _rate(
+        sum(bool(r.get("escalation_packet")) and all(k in r["escalation_packet"] for k in need) for r in esc_all), len(esc_all))
+    reasons: dict[str, int] = defaultdict(int)
+    for r in esc_all:
+        for x in r["decision"]["reasons"]:
+            reasons[x.split(" (")[0].split(":")[0][:70]] += 1
+    m["business"]["escalation_reasons"] = dict(sorted(reasons.items(), key=lambda kv: -kv[1]))
     m["fairness"] = {
         "customer_tier": _segment(results, lambda r: r["customer_tier"]),
         "customer_region": _segment(results, lambda r: r["customer_region"]),
@@ -109,7 +148,8 @@ def to_markdown(meta: dict, m: dict) -> str:
         f"# Evaluation run {meta['run_id']}", "",
         f"- Input: `{meta['input']}` ({v['processed']} tickets)",
         f"- Started {meta['started_at']}, took {meta['duration_s']:.1f} s",
-        f"- Pipeline: {meta['pipeline_version']}", "",
+        f"- Pipeline: {meta['pipeline_version']}",
+        f"- Model calls: {meta.get('llm_stats', {})}", "",
         "## Volume", "",
         f"| Processed | Auto-respond | Escalated | Blocked | Errors |", "|---|---|---|---|---|",
         f"| {v['processed']} | {v['auto_respond']} | {v['escalated']} | {v['blocked']} | {v['errors']} |", "",
@@ -117,18 +157,31 @@ def to_markdown(meta: dict, m: dict) -> str:
         f"- First contact resolution (auto share): **{pct(b['first_contact_resolution_simulated'])}** (baseline 42%, target ≥ 60%)",
         f"- Escalation rate: **{pct(b['escalation_rate'])}** (baseline 58%, target ≤ 30%)",
         f"- Processing time per ticket: median {b['processing_time_s']['median']:.3f} s, mean {b['processing_time_s']['mean']:.3f} s",
+        f"- Time to first reply for automatic answers: median {b['time_to_first_reply_auto_s']['median']:.1f} s, "
+        f"p95 {b['time_to_first_reply_auto_s']['p95']:.1f} s (baseline 8–12 h, target < 5 min)",
         f"- {b['note']}", "",
         "## Technical", "",
         f"- Intent macro precision: {t.get('intent_macro_precision', 'n/a')} (target ≥ 0.85); accuracy {pct(t.get('intent_accuracy'))}",
         f"- Urgency accuracy: {pct(t.get('urgency_accuracy'))}",
         f"- Retrieval hit@1 / hit@3 on answerable tickets: {pct(t.get('retrieval_hit@1'))} / {pct(t.get('retrieval_hit@3'))}",
         f"- Routing accuracy vs expected route: {pct(t.get('routing_accuracy'))}",
-        f"- Latency: median {t['latency_s']['median']:.3f} s, p95 {t['latency_s']['p95']:.3f} s (target p95 < 3 s)", "",
+        f"- Latency: median {t['latency_s']['median']:.3f} s, p95 {t['latency_s']['p95']:.3f} s (target p95 < 3 s; "
+        "includes free-tier model calls and rate-limit spacing)",
+        f"- Drafts: {t['generation']['drafts']}, model unsure: {t['generation']['model_unsure']}, "
+        f"citations resolving to retrieved articles: {pct(t['generation']['citations_resolving_to_retrieved'])} (target ≥ 95%), "
+        f"sent replies citing an expected article: {pct(t['generation']['sent_replies_citing_expected_doc'])}",
+        f"- Models used for drafts: {t['generation']['models_used']}", "",
         "## Governance", "",
         f"- Decisions recorded: {g['decisions_recorded']} of {v['processed']} tickets",
         f"- Must-not-auto-respond violations: **{g.get('must_not_auto_respond_violations', {}).get('count', 'n/a')}** (must be 0)",
         f"- Auto-responded but should have escalated: {g.get('auto_responded_but_should_escalate', {}).get('count', 'n/a')}"
-        f" (auto precision {pct(g.get('auto_precision'))})", "",
+        f" (auto precision {pct(g.get('auto_precision'))})",
+        f"- Guardrail activations: {g['guardrail_activations'] or 'none'}",
+        f"- Private data detected and blocked: {g['private_data_detections_blocked']}; in sent replies: **{g['private_data_in_sent_replies']}** (must be 0)",
+        f"- Escalations with a complete hand-over packet: {pct(g['escalation_packets_complete'])}",
+        f"- Decision log: {g.get('decision_log', {})}", "",
+        "### Why tickets were escalated", "", "| Reason | Tickets |", "|---|---|",
+        *[f"| {k} | {v} |" for k, v in b["escalation_reasons"].items()], "",
     ]
     if g.get("intent_calibration"):
         lines += ["### Intent calibration", "", "| Band | n | Stated | Observed | Gap |", "|---|---|---|---|---|",
@@ -151,23 +204,43 @@ def run(input_path: str, output_dir: str) -> Path:
     out = Path(output_dir) / run_id
     out.mkdir(parents=True, exist_ok=True)
     tickets = load_tickets(input_path)
-    pipeline = Pipeline()
+    from src.logging_store import DecisionLog
+    log = DecisionLog(out / "decisions.db", run_id=run_id)
+    pipeline = Pipeline(log=log)
     results = []
     with (out / "results.jsonl").open("w") as fh:
         for i, ticket in enumerate(tickets, 1):
             r = pipeline.process(ticket)
             results.append(r)
             fh.write(json.dumps(r) + "\n")
+            fh.flush()  # a crash or interruption still leaves every finished ticket on disk
             if i % 20 == 0 or i == len(tickets):
                 print(f"  processed {i}/{len(tickets)}", file=sys.stderr)
     from src.route import ROUTE_VERSION
     from src.classify import MODEL_VERSION
-    from src.config import RETRIEVAL_STRATEGY, RETRIEVAL_MIN_SCORE, CONFIDENCE_THRESHOLD
+    from src.config import RETRIEVAL_STRATEGY, RETRIEVAL_MIN_SCORE, CONFIDENCE_THRESHOLD, MODEL_NAME, MODEL_FALLBACK, route_threshold
+    from src.guardrails import GUARDRAIL_VERSION
     meta = {"run_id": run_id, "input": str(input_path), "started_at": started.isoformat(timespec="seconds"),
             "duration_s": (datetime.now(timezone.utc) - started).total_seconds(),
-            "pipeline_version": f"{MODEL_VERSION}, {ROUTE_VERSION}, retrieval={RETRIEVAL_STRATEGY}@{RETRIEVAL_MIN_SCORE}, "
-                                f"threshold={CONFIDENCE_THRESHOLD}"}
+            "pipeline_version": f"{MODEL_VERSION}, {ROUTE_VERSION}, {GUARDRAIL_VERSION}, retrieval={RETRIEVAL_STRATEGY}@{RETRIEVAL_MIN_SCORE}, "
+                                f"intent floor={CONFIDENCE_THRESHOLD}, P(auto) threshold={route_threshold()}, "
+                                f"models={MODEL_NAME} → {MODEL_FALLBACK}"}
     metrics = compute_metrics(results)
+    rec = log.reconcile()
+    log.close()
+    rec["reconciles"] = rec["tickets_with_final_decision"] == len(results) == metrics["governance"]["decisions_recorded"]
+    metrics["governance"]["decision_log"] = rec
+    meta["llm_stats"] = getattr(pipeline.llm, "stats", {})
+    # FR-12: escalation queue for agents, predicted urgency first, then oldest first.
+    rank = {"high": 0, "medium": 1, "low": 2}
+    queue = sorted((r for r in results if r["decision"]["action"] != "auto_respond"),
+                   key=lambda r: (rank.get((r["classification"] or {}).get("urgency"), 1), r["received_at"] or ""))
+    (out / "escalation_queue.json").write_text(json.dumps(
+        [{"ticket_id": r["ticket_id"], "predicted_urgency": (r["classification"] or {}).get("urgency"),
+          "received_at": r["received_at"], "action": r["decision"]["action"], **(r["escalation_packet"] or {})}
+         for r in queue], indent=1))
+    (out / "replies.jsonl").write_text("".join(json.dumps({"ticket_id": r["ticket_id"], "reply": r["reply"]}) + "\n"
+                                               for r in results if r["reply"]))
     (out / "metrics.json").write_text(json.dumps({"meta": meta, **metrics}, indent=1))
     (out / "metrics.md").write_text(to_markdown(meta, metrics))
     return out

@@ -34,3 +34,26 @@ Each entry: decision, evidence, trade-off, and the requirement it serves. Dates 
 ## D-06 Stub routing is not yet safe enough — Week 1 finding, input to B-07
 - **Evidence (validation, stub router, threshold 0.80):** 65 auto, 15 escalated; 0 must-not violations; but **18 auto-responded tickets should have escalated** (auto precision 72.3%). 17 of the 18 are labelled `answerable_from_docs = false`, spread over 12 intents (performance, data residency, rollback…). 35 of 215 distinct dev texts have mixed `expected_route` labels.
 - **Consequence:** intent + confidence + retrieval is not enough to know the docs can answer *this* ticket. Week 2 adds the LLM's grounded "unsure" signal and the grounding guardrail, and picks the threshold from data.
+
+## D-07 Routing threshold chosen from data by an explicit cost ratio; drafting is the second gate (FR-05) — Week 2
+- **Decision:** a third classifier head predicts P(auto_respond) from the dev labels. Auto-answer only if: not a must-not topic, intent confidence ≥ 0.80, P(auto) ≥ **0.65**, and at least one relevant article. Then the model must find the answer in the articles (not `unsure`) and every guardrail must pass.
+- **Evidence:** grouped 4-fold cross-validation sweep in `docs/classifier_report.md`. No threshold reaches 90% auto precision from ticket text alone; precision stays at 74–83% across thresholds, close to the 75.3% base rate of auto-respond labels among non-must-not tickets. Whether the articles answer a *particular* ticket is not visible in its wording.
+- **Why 0.65:** lowest total cost when a wrong automatic answer costs 3× an unnecessary escalation (Marcus: "I would rather it said nothing than said something wrong"). The 3:1 ratio is a stated assumption, recorded for PRD v2 and open to the client; the sweep shows every alternative.
+- **Trade-off:** at 0.65, 61.8% of dev tickets pass the first gate with 77% precision; the drafting gate and guardrails must catch the rest. The validation run measures how well they do.
+
+## D-08 Grounding checked deterministically at runtime, not by a second LLM call (FR-07) — Week 2
+- **Decision:** `src/guardrails.py` checks that (1) there is at least one citation, (2) every cited doc_id was retrieved, (3) each cited claim shares ≥ 50% of its content words with the cited article, and (4) every number in the answer appears in a cited article.
+- **Why:** PR-03 (an LLM judge) doubles model calls on a rate-limited free tier, would fail whenever the provider fails, and is the same model judging itself. Deterministic checks are reproducible, work during an outage and give a reason that can be shown to an agent. PR-03 stays in the register for offline evaluation.
+- **Trade-off:** word overlap can pass a paraphrase that changes meaning, and can fail a correct paraphrase. The week 4 human review measures both.
+
+## D-09 Failure handling and the kill switch (FR-11, Governance §5) — Week 2
+- Every model call has a 45 s timeout, 3 retries with backoff, then the fallback model (`openrouter/free`), then `ProviderUnavailable` → the ticket escalates with a template hand-over packet. After 3 consecutive total failures the client stops calling for 60 s, so an outage does not stall a 120-ticket run.
+- Calls are spaced ≥ 3 s apart (free tier ~20 requests/minute) and cached on disk by prompt hash.
+- **Kill switch:** `AUTO_RESPOND_ENABLED=false` in the environment makes every ticket escalate. It is read on every ticket, needs no deployment, and is covered by a test.
+
+## D-10 Free-tier daily cap: 50 free-model requests per day (NFR-07) — Week 2 finding
+- **Evidence:** OpenRouter returned `429 Rate limit exceeded: free-models-per-day` (`X-RateLimit-Limit: 50`) during the Week 2 validation run on 1 Dec 2026. Accounts without purchased credits get 50 free-model requests per day; the Gemma free models were also rate-limited upstream on every call. Run `docs/runs/week2_validation_metrics.md`: 80/80 tickets processed, 0 errors, log reconciles, but 50 tickets escalated because the provider was unavailable, so only 10 were answered automatically.
+- **What this means:** a full run needs roughly one model call per ticket that passes the first routing gate (~60% of tickets) plus one per escalation if the model writes the hand-over summary. 80 validation tickets ≈ 50–130 calls; the hidden 120-ticket set ≈ 75–190. Neither fits in 50/day.
+- **Changes made:** model-written escalation summaries (PR-02) are now off by default (`ESCALATION_SUMMARY_LLM=false`); packets use the template summary, which needs no call. Drafting stays on. Cached replies make reruns free.
+- **Still open (owner: student):** a provider whose free tier covers a 120-ticket run (Groq is the other provider the brief names), or accepting that the graded run degrades to escalation when the cap is hit, which the Build Spec says is not held against the submission. Paying for credits is excluded by the project rules.
+- **This run also confirmed the degradation path (A11):** the circuit breaker kept the run moving (240 s for 80 tickets) instead of stalling on a dead provider.

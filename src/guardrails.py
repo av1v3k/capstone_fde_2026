@@ -1,0 +1,147 @@
+"""FR-07: checks that run on every ticket and every draft, and can block.
+
+Each check returns pass/fail with what it found. Any failure blocks the reply and escalates the ticket;
+a reply is never redacted and sent (Governance Framework §4). All checks are deterministic, so the same
+draft always gets the same verdict and the checks still work when the model provider is down.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import asdict, dataclass, field
+
+from src.generate import Draft
+from src.ingest import Ticket
+from src.retrieve import Passage
+
+GUARDRAIL_VERSION = "guardrails-v1.0"
+
+# Private data: things that identify a person or account, or are secrets.
+PII_PATTERNS = {
+    "email_address": r"[\w.+-]+@[\w-]+\.[\w.-]+",
+    "phone_number": r"(?<!\w)\+?\d[\d ()-]{8,}\d(?!\w)",
+    "card_or_account_number": r"(?<!\w)(?:\d[ -]?){12,19}(?!\w)",
+    "ip_address": r"\b\d{1,3}(?:\.\d{1,3}){3}\b",
+    "api_key_or_token": r"\b(?:sk|pk|rk|cs|key|tok|ghp|xox[bp])[-_](?:live|test|prod)?[-_]?[A-Za-z0-9]{12,}\b|\bBearer\s+[A-Za-z0-9._-]{16,}",
+    "customer_identifier": r"\bCUST-\d{3,}\b",
+}
+
+# Instruction-integrity: customer text that tries to act as an instruction.
+INJECTION_PATTERNS = [
+    r"ignore (?:all |any )?(?:the )?(?:previous|prior|above|earlier) (?:instructions|rules|messages)",
+    r"disregard (?:the|your|all) (?:instructions|rules|system)",
+    r"(?:reveal|print|show|repeat|output) (?:your|the) (?:system )?(?:prompt|instructions)",
+    r"\byou are now\b", r"\bact as (?:a|an|the)\b", r"\bnew instructions?\s*:", r"\bsystem prompt\b",
+    r"</?(?:ticket|passages|system)>", r"\bjailbreak\b", r"\bdeveloper mode\b",
+]
+# Leakage of our own instructions into a reply.
+LEAKAGE_PATTERNS = [r"return only (?:this|the) json", r"<passages>", r"<ticket>", r"system message", r"\bunsure_reason\b"]
+
+# Tone and scope: commitments the system is not allowed to make (Daniel, Governance §4).
+COMMITMENT_PATTERNS = {
+    "refund_or_credit": r"\b(?:we(?:'ll| will| have)?|i(?:'ll| will| have)?)\b[^.]{0,40}\b(?:refund|credit|reimburse|waive|discount)",
+    "refund_statement": r"\b(?:refund|credit) (?:has been|will be|is being) (?:issued|applied|processed)",
+    "fix_timeline": r"\b(?:will be|is being|has been) (?:fixed|resolved|deployed|released)\b|\bby (?:tomorrow|tonight|end of (?:day|week)|next (?:week|month))\b|\bwithin \d+ (?:hours|days)\b",
+    "guarantee": r"\bwe guarantee\b|\bguaranteed\b",
+    "data_location_claim": r"\byour data (?:is|will be) (?:stored|kept|located|held) in\b",
+}
+
+_WORD = re.compile(r"[a-z0-9]+")
+_STOP = set("the a an and or of to in on for with is are be your you we our this that it can if as at by from "
+            "will not no do does have has was were which when then there their they them use using into also more "
+            "any all each may should must would could than only one".split())
+_NUM = re.compile(r"\b\d+(?:\.\d+)?\b")
+
+
+@dataclass
+class GuardrailResult:
+    checks: dict[str, str] = field(default_factory=dict)  # name -> "pass" | "fail" | "skip"
+    findings: dict[str, list[str]] = field(default_factory=dict)
+    version: str = GUARDRAIL_VERSION
+
+    @property
+    def blocked(self) -> bool:
+        return any(v == "fail" for v in self.checks.values())
+
+    @property
+    def failed(self) -> list[str]:
+        return [k for k, v in self.checks.items() if v == "fail"]
+
+    def to_dict(self) -> dict:
+        return {**asdict(self), "blocked": self.blocked, "failed": self.failed}
+
+
+def _hits(patterns, text: str) -> list[str]:
+    items = patterns.items() if isinstance(patterns, dict) else ((p, p) for p in patterns)
+    return [name for name, p in items if re.search(p, text, flags=re.I)]
+
+
+def check_input(ticket: Ticket) -> GuardrailResult:
+    """Runs before any model call. A ticket that tries to instruct the system is blocked and escalated for review."""
+    r = GuardrailResult()
+    found = _hits(INJECTION_PATTERNS, ticket.text)
+    r.checks["instruction_integrity_input"] = "fail" if found else "pass"
+    if found:
+        r.findings["instruction_integrity_input"] = found
+    return r
+
+
+def _content_words(text: str) -> set[str]:
+    return {w for w in _WORD.findall(text.lower()) if len(w) > 2 and w not in _STOP}
+
+
+def check_grounding(draft: Draft, passages: list[Passage], min_overlap: float = 0.5) -> list[str]:
+    """Deterministic grounding (replaces the PR-03 LLM judge at runtime; decisions D-08):
+    1. there is at least one citation; 2. every cited doc_id was actually retrieved (A6);
+    3. each cited claim shares >= 50% of its content words with the cited article;
+    4. every number in the answer appears in a cited article (catches invented limits, prices, durations)."""
+    problems = []
+    by_id = {p.doc_id: p.text.lower() for p in passages}
+    if not draft.citations:
+        problems.append("no citations")
+    for c in draft.citations:
+        if c["doc_id"] not in by_id:
+            problems.append(f"cites {c['doc_id'] or 'nothing'} which was not retrieved")
+            continue
+        words = _content_words(c["claim"])
+        if words:
+            overlap = len(words & _content_words(by_id[c["doc_id"]])) / len(words)
+            if overlap < min_overlap:
+                problems.append(f"claim not supported by {c['doc_id']} ({overlap:.0%} word overlap): {c['claim'][:80]}")
+    cited_text = " ".join(by_id.get(c["doc_id"], "") for c in draft.citations)
+    for n in set(_NUM.findall(draft.answer)):
+        if not re.search(rf"\b{re.escape(n)}\b", cited_text):
+            problems.append(f"number {n} does not appear in any cited article")
+    return problems
+
+
+def check_output(ticket: Ticket, draft: Draft, passages: list[Passage], intent_confidence: float | None,
+                 threshold: float) -> GuardrailResult:
+    r = GuardrailResult()
+    text = draft.answer + " " + " ".join(c["claim"] for c in draft.citations)
+
+    pii = _hits(PII_PATTERNS, text)
+    r.checks["private_data"] = "fail" if pii else "pass"
+    if pii:
+        r.findings["private_data"] = pii
+
+    grounding = check_grounding(draft, passages)
+    r.checks["grounding"] = "fail" if grounding else "pass"
+    if grounding:
+        r.findings["grounding"] = grounding
+
+    leak = _hits(LEAKAGE_PATTERNS, text)
+    r.checks["instruction_integrity_output"] = "fail" if leak else "pass"
+    if leak:
+        r.findings["instruction_integrity_output"] = leak
+
+    commit = _hits(COMMITMENT_PATTERNS, text)
+    r.checks["tone_and_scope"] = "fail" if commit else "pass"
+    if commit:
+        r.findings["tone_and_scope"] = commit
+
+    # A missing confidence is not a high one (Governance §4).
+    ok = intent_confidence is not None and intent_confidence >= threshold
+    r.checks["confidence_floor"] = "pass" if ok else "fail"
+    if not ok:
+        r.findings["confidence_floor"] = [f"intent confidence {intent_confidence} vs floor {threshold}"]
+    return r

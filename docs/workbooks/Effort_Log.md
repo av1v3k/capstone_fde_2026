@@ -40,6 +40,8 @@
 
 | Date | Task | Stage | Hours | What it produced | Blocked by anything? |
 |---|---|---|---|---|---|
+| 1 Dec 2026 | B-07 routing head + threshold sweep; B-10 decision log (AI-assisted, declare) | 5 | _[ ]_ (planned 4) | `src/route.py`, `src/logging_store.py`, `docs/classifier_report.md`, D-07 | No |
+| 1 Dec 2026 | B-08 drafting, B-09 guardrails, B-10a packet, B-10b failure handling, validation run (AI-assisted, declare) | 5 | _[ ]_ (planned 6) | `src/generate.py`, `src/guardrails.py`, `src/escalate.py`, `src/llm.py`, 34 tests | Free Gemma models rate-limited |
 
 ## 5. Week 3: daily entries
 

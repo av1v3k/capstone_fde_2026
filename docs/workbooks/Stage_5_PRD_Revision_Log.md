@@ -31,7 +31,7 @@ Copied from PRD v1.0 §7. Fill "Did it hold?" from evidence only.
 | A-1 MiniLM retrieval finds the expected article for most answerable tickets, incl. non-fluent | **Held (Week 1 evidence)** | hit@3 95.8% on 357 answerable dev tickets; non-fluent 94.3% vs fluent 96.3% with whole-article indexing. Section chunking would have opened a 5.9-pt gap. | Chunking set to whole article (decisions D-02) |
 | A-2 Embedding classifier reaches ≥ 85% precision and is calibrated | **Held for intent; failed for urgency** (Week 1 evidence) | Intent macro precision 0.983 on grouped held-out dev. Urgency 49.6%: 67 of 78 repeated texts carry different urgency labels, so text cannot predict it. | _Candidate change to FR-12 at revision_ |
 | A-3 Must-not labels capture unsafe classes; billing/residency safe without commitments | | _review auto-answered billing/data tickets_ | |
-| A-4 Free-tier LLM follows strict JSON with citations | | _parse-failure rate_ | |
+| A-4 Free-tier LLM follows strict JSON with citations | **Held only with JSON mode** (Week 2) | Without `response_format` the free router sent reasoning models that returned prose; 59 of 80 tickets escalated. With JSON mode, 10/10 drafts parsed and 100% of citations resolved. | JSON mode + `require_parameters` in `src/llm.py` |
 | A-5 The 29 articles are current | | _not testable offline; note_ | |
 | A-6 Validation resembles dev | **Too closely** (Week 1 evidence) | 62 of 80 validation texts appear verbatim in dev; validation intent accuracy 100% is optimistic. | Report grouped held-out dev figures as the honest estimate |
 | A-7 Resolution time is a fair effort proxy | | | |
@@ -42,6 +42,8 @@ Copied from PRD v1.0 §7. Fill "Did it hold?" from evidence only.
 |---|---|---|
 | FR-05 routing | Stub router auto-answered 18 validation tickets that should escalate (auto precision 72.3%); 17 of 18 labelled not answerable from docs. Retrieval score cannot separate answerable from unanswerable (D-03). | Add an answerability signal (grounded draft "unsure" + grounding guardrail) as a routing condition |
 | FR-12 urgency ordering | Urgency not predictable from text (D-04) | Downgrade from ordering by predicted urgency to "order by age, flag predicted-high for review", or drop |
+| NFR-07 cost (free tier) | OpenRouter allows 50 free-model requests/day without credits; a 120-ticket run needs more (decisions D-10). Week 2 run: 50 of 80 tickets escalated because the cap was hit. | Add a per-run call budget; model-written escalation summaries off by default; choose a provider whose free tier fits, or state the cap as a known limit |
+| FR-05 routing (cost ratio) | No routing threshold reaches 90% auto precision from text alone (D-07) | Record the 3:1 wrong-answer cost ratio as a client-approved parameter |
 | FR-03 calibration check | 0.8–1.0 band well calibrated; lower bands have too few tickets (n = 2 and 6) to verify | Require calibration only for bands with ≥ 20 tickets; report n |
 
 ## 4. What you decided not to change
