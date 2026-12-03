@@ -9,6 +9,118 @@
  "refresh": "30s",
  "panels": [
   {
+   "id": 6,
+   "title": "Tickets since start",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(tickets_processed_total)"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "title": "Answered automatically",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(tickets_processed_total{outcome=\"auto_respond\"})"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "title": "Sent to a person",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(tickets_processed_total{outcome=\"escalate\"})"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "title": "Blocked",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(tickets_processed_total{outcome=\"block\"})"
+    }
+   ]
+  },
+  {
    "id": 1,
    "title": "Tickets processed per hour, by channel and outcome",
    "type": "timeseries",
@@ -18,7 +130,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 0,
+    "y": 4,
     "w": 12,
     "h": 8
    },
@@ -28,7 +140,13 @@
      "expr": "sum by (channel, outcome) (increase(tickets_processed_total[1h]))",
      "legendFormat": "{{channel}} / {{outcome}}"
     }
-   ]
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "No tickets in this period"
+    },
+    "overrides": []
+   }
   },
   {
    "id": 2,
@@ -40,7 +158,7 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 0,
+    "y": 4,
     "w": 12,
     "h": 8
    },
@@ -58,7 +176,8 @@
    ],
    "fieldConfig": {
     "defaults": {
-     "unit": "percentunit"
+     "unit": "percentunit",
+     "noValue": "No tickets in this period"
     },
     "overrides": []
    }
@@ -73,7 +192,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 8,
+    "y": 12,
     "w": 12,
     "h": 8
    },
@@ -91,7 +210,8 @@
    ],
    "fieldConfig": {
     "defaults": {
-     "unit": "s"
+     "unit": "s",
+     "noValue": "No tickets in this period"
     },
     "overrides": []
    }
@@ -106,7 +226,7 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 8,
+    "y": 12,
     "w": 12,
     "h": 8
    },
@@ -121,7 +241,13 @@
      "expr": "increase(provider_unavailable_total[1h])",
      "legendFormat": "provider unavailable"
     }
-   ]
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "No tickets in this period"
+    },
+    "overrides": []
+   }
   },
   {
    "id": 5,
@@ -133,7 +259,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 16,
+    "y": 20,
     "w": 24,
     "h": 8
    },
@@ -143,7 +269,13 @@
      "expr": "sum by (le) (increase(intent_confidence_bucket[6h]))",
      "legendFormat": "{{le}}"
     }
-   ]
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "No tickets in this period"
+    },
+    "overrides": []
+   }
   }
  ]
 }

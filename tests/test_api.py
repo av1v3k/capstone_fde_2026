@@ -14,3 +14,8 @@ def test_api_handles_one_ticket_per_channel_and_exposes_metrics(classifier, retr
         assert (body["reply"] is None) != (body["escalation_packet"] is None)
     metrics = client.get("/metrics/").text
     assert "tickets_processed_total" in metrics and "response_seconds" in metrics
+
+
+def test_counters_exist_before_the_first_ticket():
+    text = TestClient(api.app).get("/metrics/").text
+    assert 'tickets_processed_total{channel="email",outcome="auto_respond"}' in text
