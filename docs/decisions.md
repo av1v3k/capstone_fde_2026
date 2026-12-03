@@ -94,3 +94,10 @@ Each entry: decision, evidence, trade-off, and the requirement it serves. Dates 
 - **Wrong answers:** 16 of 60 automatic answers were labelled for a person (73.3% correct routing). Unchanged.
 - **Monitoring:** started on Rancher Desktop. Prometheus could not reach the API because of `extra_hosts`; that line was removed. Ports are limited to this computer.
 - **Runs on the validation set:** it was run more than once, which the pack allows. Besides the runs in `docs/runs`, two folders were deleted on 1 Dec: one unfinished, and one complete run where 59 tickets escalated because the model returned invalid output. The number check (D-12) was changed after looking at validation results.
+
+## D-17 Money-back requests and follow-up promises (guardrails v1.2, routing v1.1)
+- **Problem (3 Dec):** the refund test ticket got an automatic reply saying "A specialist will follow up". Sent replies join no waiting list, so nobody would have followed up.
+- **Fix 1:** a ticket asking for money back goes to a person before any draft is written.
+- **Fix 2:** a draft that says a person will act next is blocked, so the ticket joins the waiting list.
+- **Checked:** neither rule fired on the 500 development tickets, the 80 validation tickets or the 120 saved drafts from two runs. So there were no false alarms, but that data has no real refund requests either. The evidence that the rules catch them is the hand-written tests and the demo ticket.
+- **Limit:** both rules look for set wording, so an unusual wording can be missed.

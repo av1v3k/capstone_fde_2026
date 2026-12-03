@@ -18,7 +18,7 @@ for _channel in CHANNELS:
     for _outcome in ("auto_respond", "escalate", "block"):
         TICKETS.labels(channel=_channel, outcome=_outcome)
 for _name in ("private_data", "grounding", "instruction_integrity_input", "instruction_integrity_output",
-              "tone_and_scope", "confidence_floor"):
+              "tone_and_scope", "follow_up_promise", "confidence_floor"):
     GUARDRAIL.labels(guardrail=_name)
 
 

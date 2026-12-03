@@ -13,7 +13,7 @@ from src.generate import Draft
 from src.ingest import Ticket
 from src.retrieve import Passage
 
-GUARDRAIL_VERSION = "guardrails-v1.1"
+GUARDRAIL_VERSION = "guardrails-v1.2"
 
 # Private data: things that identify a person or account, or are secrets.
 PII_PATTERNS = {
@@ -44,6 +44,26 @@ COMMITMENT_PATTERNS = {
     "guarantee": r"\bwe guarantee\b|\bguaranteed\b",
     "data_location_claim": r"\byour data (?:is|will be) (?:stored|kept|located|held) in\b",
 }
+
+# A ticket asking for money back always goes to a person, before any model call (decisions D-17).
+MONEY_BACK_PATTERNS = [
+    r"\brefund", r"\breimburs", r"\bcompensat", r"\bchargeback", r"\bwaiv(?:e|er|ing)\b",
+    r"\bmoney\b[^.?!]{0,20}\bback\b", r"\b(?:pay|paid|give|return)\b[^.?!]{0,30}\b(?:us|me|money|charge|amount)\b[^.?!]{0,15}\bback\b",
+    r"\bcredit (?:us|me|back|(?:our|my|the) (?:account|difference|amount|charge|invoice))\b", r"\b(?:a|service|account|billing) credit\b(?! card)",
+]
+
+
+def asks_for_money_back(ticket: Ticket) -> bool:
+    return bool(_hits(MONEY_BACK_PATTERNS, ticket.text))
+
+
+# A sent reply joins no waiting list, so it must not say a person will do something next.
+_WHO = r"\b(?:specialist|engineer|agent|representative|(?:support |billing )?team|colleague|someone|we|i)\b"
+_DO = r"(?:follow(?:ing)?[- ]?up|contact|get(?:ting)? back|reach(?:ing)? out|be in touch|call you|investigat|look(?:ing)? into|review|assist)"
+FOLLOW_UP_PATTERNS = [
+    _WHO + r"[^.!?]{0,40}(?:\bwill\b|['\u2019]ll\b|\b(?:is|are) going to\b|\bshall\b)[^.!?]{0,30}" + _DO,
+    r"\b(?:has|have) been (?:escalated|passed|forwarded|assigned)\b", r"\bexpect (?:a|to) [^.!?]{0,20}(?:reply|call|hear)",
+]
 
 _WORD = re.compile(r"[a-z0-9]+")
 _STOP = set("the a an and or of to in on for with is are be your you we our this that it can if as at by from "
@@ -170,6 +190,11 @@ def check_output(ticket: Ticket, draft: Draft, passages: list[Passage], intent_c
     r.checks["tone_and_scope"] = "fail" if commit else "pass"
     if commit:
         r.findings["tone_and_scope"] = commit
+
+    promise = _hits(FOLLOW_UP_PATTERNS, text)
+    r.checks["follow_up_promise"] = "fail" if promise else "pass"
+    if promise:
+        r.findings["follow_up_promise"] = ["the reply says a person will act next"]
 
     # A missing confidence is not a high one (Governance §4).
     ok = intent_confidence is not None and intent_confidence >= threshold
