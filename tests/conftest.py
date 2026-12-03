@@ -69,7 +69,10 @@ def fake_llm():
 
 
 @pytest.fixture(autouse=True)
-def _low_route_threshold(monkeypatch):
+def _low_route_threshold(monkeypatch, tmp_path):
+    from src import config
+    monkeypatch.setattr(config, "KILL_SWITCH_FILE", tmp_path / "AUTO_RESPOND_OFF")
+    monkeypatch.setenv("REVIEW_MODE", "off")
     # The tiny fixture classifier is not calibrated like the real one; tests set thresholds explicitly.
     monkeypatch.setenv("ROUTE_THRESHOLD", "0.5")
     monkeypatch.setenv("AUTO_RESPOND_ENABLED", "true")

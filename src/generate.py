@@ -20,6 +20,7 @@ class Draft:
     model: str = ""
     prompt_version: str = ""
     cached: bool = False
+    wait_s: float = 0.0
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -39,7 +40,7 @@ def generate(ticket: Ticket, intent: str, passages: list[Passage], llm: LLMClien
         citations=[{"claim": str(c.get("claim", "")), "doc_id": str(c.get("doc_id", "")).strip("[] ")} for c in cits],
         unsure=bool(d.get("unsure")),
         unsure_reason=str(d.get("unsure_reason") or ""),
-        model=res.model, prompt_version=p.label, cached=res.cached,
+        model=res.model, prompt_version=p.label, cached=res.cached, wait_s=res.wait_s,
     )
 
 

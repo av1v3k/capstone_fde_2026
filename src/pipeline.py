@@ -9,7 +9,7 @@ import time
 import traceback
 
 from src.classify import Classifier
-from src.config import INTENT_CONFIDENCE_FLOOR
+from src.config import INTENT_CONFIDENCE_FLOOR, auto_respond_enabled, review_mode
 from src.escalate import build_packet
 from src.generate import final_reply, generate
 from src.guardrails import check_input, check_output
@@ -37,7 +37,7 @@ class Pipeline:
         start = time.perf_counter()
         tid, summary = ticket.ticket_id, ticket.text[:200]
         cls = draft = in_g = out_g = None
-        passages, packet, reply, error = [], None, None, None
+        passages, packet, reply, error, reply_ready_s = [], None, None, None, None
         try:
             self._log(tid, "ingest", "continue" if ticket.valid else "escalate",
                       "normalised" if ticket.valid else "; ".join(ticket.problems), input_summary=summary,
@@ -72,6 +72,12 @@ class Pipeline:
                                         decision.threshold)
                 except LLMOutputError as exc:
                     decision = Decision("escalate", [f"model reply could not be parsed ({exc})"], decision.threshold)
+            # Checked again here: drafting takes seconds, and the switch may have been used meanwhile.
+            if decision.action == "auto_respond" and not auto_respond_enabled():
+                decision = Decision("escalate", ["automatic replies are switched off (kill switch)"], decision.threshold)
+            if decision.action == "auto_respond" and review_mode() == "all":
+                decision = Decision("escalate", ["draft ready: waiting for a person to approve it"], decision.threshold)
+            reply_ready_s = round(time.perf_counter() - start, 4)  # before the hand-over summary, which no customer waits for
             if decision.action == "auto_respond":
                 reply = final_reply(draft, passages)
             else:
@@ -105,7 +111,8 @@ class Pipeline:
             "draft": draft.to_dict() if draft else None,
             "guardrails": {"input": in_g.to_dict() if in_g else None, "output": out_g.to_dict() if out_g else None},
             "reply": reply, "escalation_packet": packet,
-            "latency_s": round(time.perf_counter() - start, 4), "error": error, "labels": ticket.labels,
+            "latency_s": round(time.perf_counter() - start, 4), "reply_ready_s": reply_ready_s,
+            "rate_limit_wait_s": draft.wait_s if draft else 0.0, "error": error, "labels": ticket.labels,
         }
         observe(result)
         return result
