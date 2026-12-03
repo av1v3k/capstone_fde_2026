@@ -117,3 +117,12 @@ Each entry: decision, evidence, trade-off, and the requirement it serves. Dates 
 - **Cost:** 24.3 ms per ticket against 22.5 ms, without model calls (500 tickets).
 - **Privacy:** LangSmith tracing is switched off in code, so ticket text is not sent there.
 - **LangChain:** LangGraph uses langchain-core underneath. The code does not use LangChain directly: the model, search and prompt code already works and has its own retries, saved answers and checks.
+
+## D-20 Course documents read again, including the pictures
+- The first reading extracted text only, so the Project Brief pictures were missed.
+- **Added to match them:** LangChain for prompts, model calls and search; hybrid search; a feedback loop (`/corrections`); `docs/architecture.md`; an evaluation prompt file. Governance section 4 also asks for names and addresses to be blocked, so that was added.
+- **Correction to D-02:** its figures left out the 0.30 cut-off. With it, meaning-only search gives hit@3 94.4% (fluent 95.9, non-fluent 89.7). Hybrid gives 94.7% (96.3, 89.7) and hit@1 89.6% against 87.4%. The language gap is 6.2 and 6.6 points, so hybrid did not improve fairness. Equal weights were used and not tuned.
+- **Removed:** AI-written problem statements, as the instructions say AI must not write them.
+- **Still different:** the picture shows a few-shot classifier chain. This project uses a trained classifier (D-01). Waiting for Vivek to decide.
+- **Names limit:** a name is caught only if this process has seen it as a full customer name, or it follows a greeting.
+- **Not rerun:** the 80 validation tickets, because the Project Brief says run once and the Dataset Guide says use as often as you like.

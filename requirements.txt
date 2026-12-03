@@ -528,3 +528,5 @@ yarl==1.25.1
     # via aiohttp
 zstandard==0.25.0
     # via langsmith
+rank-bm25==0.2.2
+    # via -r requirements.in

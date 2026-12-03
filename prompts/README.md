@@ -7,6 +7,7 @@ every decision that used it, so any decision can be traced to the exact prompt t
 | File | ID | Version | Used by |
 |---|---|---|---|
 | `build/PR-01_answer.txt` | PR-01 | 1.1 | `src/generate.py` |
+| `evaluation/PR-04_quality_judge.txt` | PR-04 | 1.0 | Not run yet |
 | `build/PR-02_escalation_summary.txt` | PR-02 | 1.0 | `src/escalate.py` |
 
 PR-03 (LLM grounding judge) and PR-04 (answer quality judge) are specified in the register. PR-03 is replaced at

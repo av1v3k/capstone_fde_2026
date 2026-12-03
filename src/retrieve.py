@@ -13,7 +13,12 @@ import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from src.config import CHROMA_PATH, DOCS_PATH, RETRIEVAL_MIN_SCORE, RETRIEVAL_STRATEGY, RETRIEVAL_TOP_K
+from langchain_chroma import Chroma
+from langchain_community.retrievers import BM25Retriever
+from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+
+from src.config import HYBRID_SEARCH, CHROMA_PATH, DOCS_PATH, RETRIEVAL_MIN_SCORE, RETRIEVAL_STRATEGY, RETRIEVAL_TOP_K
 from src.embeddings import embed
 
 
@@ -70,29 +75,41 @@ def chunk_whole(doc: dict) -> list[dict]:
 CHUNKERS = {"section": chunk_by_section, "chars": chunk_by_chars, "whole": chunk_whole}
 
 
+class MiniLM(Embeddings):
+    """LangChain embeddings using the one shared all-MiniLM-L6-v2 model."""
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return embed(texts).tolist()
+
+    def embed_query(self, text: str) -> list[float]:
+        return embed([text])[0].tolist()
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9]+", text.lower())
+
+
 class Retriever:
-    """Chroma-backed retriever. Builds the collection on first use if it is missing."""
+    """Hybrid search (Project Brief figure 4): LangChain Chroma for meaning, LangChain BM25 for exact words.
+
+    Meaning decides what is relevant (cosine score and threshold). Both rankings decide the order, joined with
+    reciprocal rank fusion and equal weights. Builds the collection on first use if it is missing.
+    """
 
     def __init__(self, docs_path: str | Path = DOCS_PATH, chroma_path: str | Path = CHROMA_PATH,
-                 strategy: str = RETRIEVAL_STRATEGY, min_score: float = RETRIEVAL_MIN_SCORE, top_k: int = RETRIEVAL_TOP_K):
-        import chromadb
-
-        self.min_score, self.top_k, self.strategy = min_score, top_k, strategy
+                 strategy: str = RETRIEVAL_STRATEGY, min_score: float = RETRIEVAL_MIN_SCORE,
+                 top_k: int = RETRIEVAL_TOP_K, hybrid: bool = HYBRID_SEARCH):
+        self.min_score, self.top_k, self.strategy, self.hybrid = min_score, top_k, strategy, hybrid
         self.docs = {d["doc_id"]: d for d in load_docs(docs_path)}
-        self.client = chromadb.PersistentClient(path=str(chroma_path))
-        name = f"kb_{strategy}"
-        self.collection = self.client.get_or_create_collection(name, metadata={"hnsw:space": "cosine"})
-        if self.collection.count() == 0:
-            self._index()
-
-    def _index(self) -> None:
-        chunks = [c for d in self.docs.values() for c in CHUNKERS[self.strategy](d)]
-        self.collection.add(
-            ids=[c["chunk_id"] for c in chunks],
-            documents=[c["text"] for c in chunks],
-            embeddings=embed([c["text"] for c in chunks]).tolist(),
-            metadatas=[{"doc_id": c["doc_id"], "title": c["title"], "section": c["section"]} for c in chunks],
-        )
+        chunks = [c for d in self.docs.values() for c in CHUNKERS[strategy](d)]
+        documents = [Document(page_content=c["text"], id=c["chunk_id"], metadata={
+            "doc_id": c["doc_id"], "title": c["title"], "section": c["section"], "chunk_id": c["chunk_id"]}) for c in chunks]
+        self.store = Chroma(collection_name=f"lc_{strategy}", embedding_function=MiniLM(),
+                            persist_directory=str(chroma_path), collection_metadata={"hnsw:space": "cosine"})
+        self.size = len(documents)
+        if len(self.store.get()["ids"]) != self.size:
+            self.store.add_documents(documents, ids=[d.id for d in documents])
+        self.keywords = BM25Retriever.from_documents(documents, preprocess_func=_words, k=self.size)
 
     def search(self, query: str, top_k: int | None = None, min_score: float | None = None) -> list[Passage]:
         """Best passage per document, ranked, with cosine scores. Empty list if nothing is relevant."""
@@ -100,12 +117,17 @@ class Retriever:
             return []
         top_k = top_k or self.top_k
         min_score = self.min_score if min_score is None else min_score
-        res = self.collection.query(query_embeddings=embed([query]).tolist(), n_results=min(top_k * 4, self.collection.count()))
         best: dict[str, Passage] = {}
-        for cid, text, meta, dist in zip(res["ids"][0], res["documents"][0], res["metadatas"][0], res["distances"][0]):
-            score = round(1.0 - float(dist), 4)
-            doc_id = meta["doc_id"]
-            if doc_id not in best or score > best[doc_id].score:
-                best[doc_id] = Passage(doc_id, cid, meta["title"], meta["section"], text, score)
+        for d, dist in self.store.similarity_search_with_score(query, k=self.size):
+            m, score = d.metadata, round(1.0 - float(dist), 4)
+            if m["doc_id"] not in best or score > best[m["doc_id"]].score:
+                best[m["doc_id"]] = Passage(m["doc_id"], m["chunk_id"], m["title"], m["section"], d.page_content, score)
         ranked = sorted(best.values(), key=lambda p: (-p.score, p.doc_id))
+        if self.hybrid:
+            meaning = {p.doc_id: i for i, p in enumerate(ranked)}
+            exact: dict[str, int] = {}
+            for d in self.keywords.invoke(query):
+                exact.setdefault(d.metadata["doc_id"], len(exact))
+            fused = {k: 1 / (60 + meaning[k]) + 1 / (60 + exact.get(k, len(exact))) for k in meaning}
+            ranked.sort(key=lambda p: (-fused[p.doc_id], -p.score, p.doc_id))
         return [p for p in ranked if p.score >= min_score][:top_k]

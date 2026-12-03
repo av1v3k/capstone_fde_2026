@@ -9,7 +9,7 @@
 | Evidence used | `Stakeholder_Interviews.docx` (5 transcripts); `development_tickets.json` (500 tickets); `documentation.json` (29 articles); `ground_truth_responses.json` (200 answers) |
 | Validation set | Not opened for analysis (only its size and schema were checked) |
 
-> **Authorship note.** The figures below were computed from the development set with a script (kept in the repo as `scripts/discovery_stats.py`). The interview summaries quote the transcripts. Section 6 (the problem statement) is marked **DRAFT**: the pack requires the problem statement to be your own judgement, so rewrite it in your own words before submission and declare AI assistance in the report.
+> **Authorship note.** The figures below were computed from the development set with a script (kept in the repo as `scripts/discovery_stats.py`). The interview summaries quote the transcripts. Section 6 is left for Vivek to write, as the course rules require.
 
 > **Caveat on "effort".** The data has no agent hands-on time. `history.resolution_time_minutes` is elapsed time to resolution, used here as the best available proxy for effort. Treat effort shares as indicative.
 
@@ -155,19 +155,17 @@ Reconstructed from Sofia's and Daniel's interviews.
 
 ---
 
-## 6. The problem statement — **DRAFT for you to rewrite**
+## 6. The problem statement
 
 | Element | Your statement | Which section and row supports it |
 |---|---|---|
-| What the client asked for | A chatbot that answers the easy tickets so agents can focus on hard ones. | §1 Marcus |
-| What the evidence suggests they actually need | A way to get the right, already-written, reviewed answer to the agent or customer quickly, with the source attached, and to send everything else to the right person with context. | §1 D1, D4; §2 answerable row; §3 step 3 |
-| The gap between those two | The answers already exist: 71% of tickets are answerable from the 29 reviewed articles. The failure is findability and confidence, not a lack of answers or of agent skill. A chatbot alone doesn't fix escalations arriving without context, urgent tickets queued by age, or the risk of confident wrong answers. | §2 answerable; §1 D1, D5; §3 |
-| Who is affected and how | Customers wait hours for answers that exist (Ravi finds them himself half the time). Tier one loses time searching and is afraid of being wrong. Tier two spends nearly half its load on answerable tickets with no context. Urgent and enterprise tickets do worst. | §1 all; §2 tier/urgency; §3 |
-| What will change if this is solved | Answerable tickets get a cited reply in minutes; FCR moves toward 60%; escalations arrive with summary, sources and stated uncertainty; urgent tickets are seen first; Marcus can explain every automated decision at his compliance review. | §4 sentence test |
-| What is explicitly not in scope | Answering feature requests, roadmap or novel incidents; any commitment about refunds, timelines or data location; replacing agents; consolidating agents' private snippet files. | §1 Ines, Daniel; §2 must-not row |
+| What the client asked for | VIVEK TO WRITE. The course rules say AI must not write the problem statement. | |
+| What the evidence suggests they actually need | VIVEK TO WRITE | |
+| The gap between those two | VIVEK TO WRITE | |
+| Who is affected and how | VIVEK TO WRITE | |
+| What will change if this is solved | VIVEK TO WRITE | |
+| What is explicitly not in scope | VIVEK TO WRITE | |
 
-### The one paragraph version — **DRAFT**
+### The one paragraph version
 
-> CloudServe's support team is not short of answers; it is short of a way to reach them. Seven in ten tickets ask questions that CloudServe's own reviewed help articles already answer, yet agents cannot find those articles quickly in the words customers use, so they answer from memory, hesitate, and pass nearly four in ten of those answerable tickets up to senior staff, who then start again without any notes. Because the queue is worked oldest-first, the most urgent problems, and the largest customers, wait the longest. The result is half-day waits, fewer than half of tickets solved first time, and frustrated customers. What CloudServe needs is for every ticket to be matched to the right article straight away: answered directly, with the source shown, when that is safe, and otherwise passed to the right person with the summary, the relevant articles and what is still uncertain already attached.
-
-**Check against each interviewee (before moving to Stage 2):** Marcus would recognise it but may be surprised by the enterprise finding. Sofia would agree with "findability" but may object that her CSAT claim about non-fluent customers is not reflected (the data does not support it). Daniel would agree. Ines would agree, and it vindicates the articles. Ravi would recognise the urgency point. _[Take it back to them — in this exercise, re-read each transcript — and record any objection here.]_
+VIVEK TO WRITE. The course rules say AI must not write the problem statement.

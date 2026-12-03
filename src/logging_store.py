@@ -35,6 +35,10 @@ CREATE TABLE IF NOT EXISTS person_queue (
     decision_id TEXT PRIMARY KEY, ticket_id TEXT NOT NULL, created_at TEXT NOT NULL,
     packet TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'waiting', handled_by TEXT, outcome TEXT
 );
+CREATE TABLE IF NOT EXISTS corrections (
+    correction_id TEXT PRIMARY KEY, ticket_id TEXT NOT NULL, created_at TEXT NOT NULL, person TEXT NOT NULL,
+    correct_intent TEXT, correct_route TEXT, correct_answer TEXT, note TEXT
+);
 CREATE INDEX IF NOT EXISTS ix_decisions_ticket ON decisions(ticket_id, stage);
 """
 
@@ -87,6 +91,17 @@ class DecisionLog:
     def close_item(self, item: str, person: str, outcome: str) -> bool:
         return self._write("UPDATE person_queue SET status='done', handled_by=?, outcome=? "
                            "WHERE decision_id=? AND status='waiting'", (person, outcome, item)) == 1
+
+    def record_correction(self, ticket_id: str, person: str, intent=None, route=None, answer=None, note=None) -> str:
+        item = uuid.uuid4().hex
+        self._write("INSERT INTO corrections VALUES (?,?,?,?,?,?,?,?)",
+                    (item, ticket_id, datetime.now(timezone.utc).isoformat(timespec="seconds"), person, intent, route, answer, note))
+        return item
+
+    def corrections(self) -> list[dict]:
+        keys = ("id", "ticket_id", "created_at", "person", "correct_intent", "correct_route", "correct_answer", "note")
+        with self._lock:
+            return [dict(zip(keys, r)) for r in self.conn.execute("SELECT * FROM corrections ORDER BY rowid")]
 
     def reconcile(self) -> dict:
         q = lambda sql: self.conn.execute(sql, (self.run_id,)).fetchall()

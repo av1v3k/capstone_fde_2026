@@ -4,6 +4,7 @@ langchain-community
 langchain-openai
 langchain-chroma
 langchain-huggingface
+rank-bm25
 langgraph
 langsmith
 chromadb

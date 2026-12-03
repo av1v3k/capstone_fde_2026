@@ -21,7 +21,7 @@ from src.classify import Classifier
 from src.config import INTENT_CONFIDENCE_FLOOR, auto_respond_enabled, review_mode
 from src.escalate import build_packet
 from src.generate import final_reply, generate
-from src.guardrails import check_input, check_output
+from src.guardrails import check_input, check_output, remember_name
 from src.ingest import Ticket
 from src.llm import LLMClient, LLMOutputError, ProviderUnavailable
 from src.logging_store import DecisionLog
@@ -105,6 +105,7 @@ class Pipeline:
 
     def read_ticket(self, s: TicketState) -> dict:
         t = s["ticket"]
+        remember_name(t.customer_name)
         self._log(t.ticket_id, "ingest", "continue" if t.valid else "escalate",
                   "normalised" if t.valid else "; ".join(t.problems), input_summary=t.text[:200],
                   requirement_ids=["FR-01"])

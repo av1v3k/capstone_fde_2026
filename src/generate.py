@@ -32,7 +32,7 @@ def generate(ticket: Ticket, intent: str, passages: list[Passage], llm: LLMClien
     block = "\n\n".join(f"[{x.doc_id}] {x.title}\n{x.text}" for x in passages[:MAX_PASSAGES])
     # Customer text is placed only inside <ticket>; closing tags inside it are neutralised so it cannot break out.
     safe_ticket = ticket.text.replace("</ticket>", "</ ticket>").replace("<passages>", "< passages>")
-    res = llm.complete_json(p.system, p.render(passages=block, intent=intent, ticket=safe_ticket), p.label)
+    res = p.chain(llm).invoke({"passages": block, "intent": intent, "ticket": safe_ticket})
     d = res.data
     cits = [c for c in d.get("citations") or [] if isinstance(c, dict)]
     return Draft(

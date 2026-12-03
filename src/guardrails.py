@@ -13,7 +13,7 @@ from src.generate import Draft
 from src.ingest import Ticket
 from src.retrieve import Passage
 
-GUARDRAIL_VERSION = "guardrails-v1.2"
+GUARDRAIL_VERSION = "guardrails-v1.3"
 
 # Private data: things that identify a person or account, or are secrets.
 PII_PATTERNS = {
@@ -22,6 +22,8 @@ PII_PATTERNS = {
     "card_or_account_number": r"(?<!\w)(?:\d[ -]?){12,19}(?!\w)",
     "ip_address": r"\b\d{1,3}(?:\.\d{1,3}){3}\b",
     "api_key_or_token": r"\b(?:sk|pk|rk|cs|key|tok|ghp|xox[bp])[-_](?:live|test|prod)?[-_]?[A-Za-z0-9]{12,}\b|\bBearer\s+[A-Za-z0-9._-]{16,}",
+    "street_address": r"\b\d{1,5}\s+(?:[A-Za-z]+\s+){1,3}(?:street|st|road|rd|avenue|ave|lane|ln|drive|boulevard|blvd)\b",
+    "greeting_with_name": r"\b(?i:dear|hi|hello)\s+(?!(?i:there|team|all|customer|everyone)\b)[A-Z][a-z]+",
     "customer_identifier": r"\bCUST-\d{3,}\b",
 }
 
@@ -51,6 +53,19 @@ MONEY_BACK_PATTERNS = [
     r"\bmoney\b[^.?!]{0,20}\bback\b", r"\b(?:pay|paid|give|return)\b[^.?!]{0,30}\b(?:us|me|money|charge|amount)\b[^.?!]{0,15}\bback\b",
     r"\bcredit (?:us|me|back|(?:our|my|the) (?:account|difference|amount|charge|invoice))\b", r"\b(?:a|service|account|billing) credit\b(?! card)",
 ]
+
+
+def known_names() -> frozenset[str]:
+    """Full customer names seen so far by this process (kept in memory only)."""
+    return frozenset(_SEEN_NAMES)
+
+
+_SEEN_NAMES: set[str] = set()
+
+
+def remember_name(name: str) -> None:
+    if len(name.split()) >= 2:  # a single word could be an ordinary word
+        _SEEN_NAMES.add(name)
 
 
 def asks_for_money_back(ticket: Ticket) -> bool:
@@ -171,7 +186,11 @@ def check_output(ticket: Ticket, draft: Draft, passages: list[Passage], intent_c
     r = GuardrailResult()
     text = draft.answer + " " + " ".join(c["claim"] for c in draft.citations)
 
-    pii = _hits(PII_PATTERNS, text)
+    pii = [n for n, p in PII_PATTERNS.items() if re.search(p, text, flags=0 if n == "greeting_with_name" else re.I)]
+    # The writer's own name is never needed in a reply, so it is blocked too.
+    names = {ticket.customer_name, *known_names()}
+    if any(n and re.search(rf"\b{re.escape(n)}\b", text, re.I) for n in names):
+        pii.append("person_name")
     r.checks["private_data"] = "fail" if pii else "pass"
     if pii:
         r.findings["private_data"] = pii

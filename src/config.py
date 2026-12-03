@@ -21,6 +21,8 @@ MODEL_DIR = Path(os.getenv("MODEL_DIR", STORAGE_DIR / "models")).expanduser()
 
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
 RETRIEVAL_TOP_K = int(os.getenv("RETRIEVAL_TOP_K", "5"))
+# Meaning plus exact words, as in Project Brief figure 4. false = meaning only.
+HYBRID_SEARCH = os.getenv("HYBRID_SEARCH", "true").strip().lower() in {"1", "true", "yes", "on"}
 # "whole" chosen over "section" and "chars": best hit@3 and smallest fluent/non-fluent gap (docs/decisions.md)
 RETRIEVAL_STRATEGY = os.getenv("RETRIEVAL_STRATEGY", "whole")
 # Minimum cosine similarity for a passage to count as relevant. Chosen from dev data
