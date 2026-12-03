@@ -5,6 +5,7 @@ langchain-openai
 langchain-chroma
 langchain-huggingface
 langgraph
+langsmith
 chromadb
 sentence-transformers
 pandas
