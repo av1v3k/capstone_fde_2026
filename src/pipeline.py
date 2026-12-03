@@ -75,7 +75,7 @@ class Pipeline:
             # Checked again here: drafting takes seconds, and the switch may have been used meanwhile.
             if decision.action == "auto_respond" and not auto_respond_enabled():
                 decision = Decision("escalate", ["automatic replies are switched off (kill switch)"], decision.threshold)
-            if decision.action == "auto_respond" and review_mode() == "all":
+            if decision.action == "auto_respond" and review_mode() not in {"", "off", "false", "0", "no"}:
                 decision = Decision("escalate", ["draft ready: waiting for a person to approve it"], decision.threshold)
             reply_ready_s = round(time.perf_counter() - start, 4)  # before the hand-over summary, which no customer waits for
             if decision.action == "auto_respond":
