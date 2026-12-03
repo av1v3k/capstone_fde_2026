@@ -1,3 +1,23 @@
 # Changelog
 
 Every commit on the `develop` branch, newest first.
+
+## 2026-12-03
+
+- ci: check pull request titles and descriptions (`0c2c128`, Vivek Ananth) <!-- 0c2c128edf2d9e700528ec4ce70ebf46a311b968 -->
+- fix(pipeline): treat unknown review modes as on (`ad662cb`, Vivek Ananth) <!-- ad662cb0cf9fb83172db3ff30b9d23b4863ecc08 -->
+- docs: correct reports and record the open-item results (`dc0235c`, Vivek Ananth) <!-- dc0235c7ffd0a960361d7c8cb7feef3271cfc963 -->
+- ci: check commit messages and keep a changelog (`959dce7`, Vivek Ananth) <!-- 959dce7a304638028cfcdd00c5da0ac96a37922f -->
+- fix: close open items in routing, speed and monitoring (`668cfa9`, Vivek Ananth) <!-- 668cfa959da2a0d579a905a171c143289bbc7290 -->
+- Week 3: clean-checkout gate, governance, fairness audit, PRD v2 (`c594944`, Vivek Ananth) <!-- c594944f45cf1a16fbf7c7d93d7c7b507c68e66d -->
+- Add API, Prometheus/Grafana monitoring and GitHub Actions CI (`8cc0d72`, Vivek Ananth) <!-- 8cc0d72cc9d6bce5b15a8a2533fd002abec81010 -->
+- Add Groq as primary model provider; fix grounding for spelled-out numbers (`51512e1`, Vivek Ananth) <!-- 51512e1d8a8f7b0e28e5d35bf91636b98da3238b -->
+- Week 2 build: routing threshold from data, drafting, guardrails, decision log, failure handling (`eaaaab7`, Vivek Ananth) <!-- eaaaab7b36b8ee9e8dc800b5d7b2a3476ba1eda2 -->
+- Effort log: leave actual hours for the student to fill (`506028a`, Vivek Ananth) <!-- 506028a9005a90e825c0fb88f871bedaaf4dee7a -->
+- Week 1 build: ingest, retrieval, calibrated classifier, evaluation harness (`23f9023`, Vivek Ananth) <!-- 23f9023eda5b2415dfa0cc31b651af5e58fe3816 -->
+- Re-plan sprint to 10 h/week over 4 weeks (40 h total) (`7ee2c7a`, Vivek Ananth) <!-- 7ee2c7ad1d89ccd2e67554ad6ef70f85b574aaf2 -->
+- Fix effort log table row (`98d6bbd`, Vivek Ananth) <!-- 98d6bbdebc084cfc20132dd4dd5ee68b24e7601c -->
+- Re-plan sprint to 10 h/week over 2 weeks (20 h total) (`6c6fc84`, Vivek Ananth) <!-- 6c6fc8406056ad649de77da10b52acc4324b0e3c -->
+- Set up section-09 stack: re-pin dependencies, Python 3.11 venv, smoke test (`f7d96cd`, Vivek Ananth) <!-- f7d96cd5a11053c6acc13e0811976cc26dbc8cd6 -->
+- Record that the pack's default model is no longer free; propose free alternative (`29caf9d`, Vivek Ananth) <!-- 29caf9daec31334445a3caad6a9ed15cb9d91eb6 -->
+- Initial commit: discovery analysis, stage 1-5 workbook drafts, repo skeleton (`b31a6aa`, Vivek Ananth) <!-- b31a6aa667ed324596d4748916b219fddf6a50cf -->
