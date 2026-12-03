@@ -4,6 +4,11 @@ Every commit on the `develop` branch, newest first.
 
 ## 2026-12-03
 
+- fix(guardrails): send refund requests and follow-up promises to a person (`7869dc1`, Vivek Ananth) <!-- 7869dc16f5ab4b3c20c75f2b9a55de8656342bea -->
+- fix(monitoring): show data on the dashboard from the first ticket (`9010c09`, Vivek Ananth) <!-- 9010c09eabc1b734a5ba6f3ca68432a0ea3a622e -->
+
+## 2026-12-03
+
 - ci: check pull request titles and descriptions (`0c2c128`, Vivek Ananth) <!-- 0c2c128edf2d9e700528ec4ce70ebf46a311b968 -->
 - fix(pipeline): treat unknown review modes as on (`ad662cb`, Vivek Ananth) <!-- ad662cb0cf9fb83172db3ff30b9d23b4863ecc08 -->
 - docs: correct reports and record the open-item results (`dc0235c`, Vivek Ananth) <!-- dc0235c7ffd0a960361d7c8cb7feef3271cfc963 -->
