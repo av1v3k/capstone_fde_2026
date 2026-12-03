@@ -109,3 +109,11 @@ Each entry: decision, evidence, trade-off, and the requirement it serves. Dates 
 - The follow-up rule blocked VAL-0013, VAL-0040 and VAL-0041. All three said "we'll investigate further" if the customer still had questions, which is a conditional offer. The labels say all three could be answered, so the rule cost three good answers. It was not changed after this result.
 - Fairness is still not met: tier 20.8, region 20.7, fluency 17.5, channel 12.8, length 6.9 points. 16 of 57 answers were labelled for a person.
 - The fluency gap fell from 22.4 partly because the new rule blocked correct replies to fluent customers. That is not a fairness improvement.
+
+## D-19 LangGraph runs the ticket steps
+- **Before:** the steps were plain Python in one function. LangGraph was installed but unused, although Project Brief section 09 names it.
+- **Now:** `src/pipeline.py` is a LangGraph graph. The only way to `reply` is through `draft`, `check_reply` and `send_check`. A step that fails goes to `safety`, then to a person.
+- **Checked:** with the same saved answers, old and new code gave the same result and the same log rows on all 580 tickets. On development tickets most answers were not saved, so this compared the outage path there. All 99 tests pass.
+- **Cost:** 24.3 ms per ticket against 22.5 ms, without model calls (500 tickets).
+- **Privacy:** LangSmith tracing is switched off in code, so ticket text is not sent there.
+- **LangChain:** LangGraph uses langchain-core underneath. The code does not use LangChain directly: the model, search and prompt code already works and has its own retries, saved answers and checks.

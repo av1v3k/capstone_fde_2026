@@ -81,7 +81,7 @@ Messages follow Conventional Commits, for example `fix(api): stop replies`. `com
 | `src/escalate.py` | FR-08 | Hand-over packet (PR-02 summary, template fallback) |
 | `src/llm.py` | FR-11 | OpenRouter client: timeout, backoff, fallback model, cache, circuit breaker |
 | `src/logging_store.py` | FR-09 | SQLite decision log, one row per stage, reconciliation |
-| `src/pipeline.py` | FR-11 | One ticket end to end; any failure escalates instead of crashing |
+| `src/pipeline.py` | FR-11 | One ticket end to end as a LangGraph graph; any failure escalates instead of crashing |
 | `src/api.py` | FR-13 | FastAPI app |
 | `src/monitoring.py` | — | Prometheus metrics; dashboard in `monitoring/` |
 | `docs/governance.md` | — | Risk register, fairness audit, incident procedure, kill switch |
