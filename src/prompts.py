@@ -5,6 +5,9 @@ import re
 from dataclasses import dataclass
 from functools import lru_cache
 
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnableLambda
+
 from src.config import ROOT
 
 
@@ -19,11 +22,20 @@ class Prompt:
     def label(self) -> str:
         return f"{self.id} v{self.version}"
 
+    def template(self) -> ChatPromptTemplate:
+        # Triple braces insert customer text exactly as written; it is never read as part of the template.
+        user = re.sub(r"\{(\w+)\}", r"{{{\1}}}", self.user_template)
+        return ChatPromptTemplate.from_messages([("system", self.system), ("human", user)], template_format="mustache")
+
     def render(self, **values: str) -> str:
-        out = self.user_template
-        for k, v in values.items():
-            out = out.replace("{" + k + "}", v)
-        return out
+        return self.template().invoke(values).to_messages()[1].content
+
+    def chain(self, llm):
+        """LangChain chain: prompt -> model. Retries, fallback, saved answers and JSON checks live in the client."""
+        def call(prompt):
+            system, user = prompt.to_messages()
+            return llm.complete_json(system.content, user.content, self.label)
+        return self.template() | RunnableLambda(call)
 
 
 @lru_cache(maxsize=None)

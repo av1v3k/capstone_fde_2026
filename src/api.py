@@ -57,6 +57,23 @@ def queue_done(item: str, body: dict[str, str]) -> dict:
     return {"status": "done"}
 
 
+@app.post("/corrections")
+def correct(body: dict[str, str]) -> dict:
+    """Feedback loop: a person says what the right topic, route or answer was. Reviewed before any retraining."""
+    if not body.get("ticket_id") or not body.get("person"):
+        raise HTTPException(422, "ticket_id and person are needed")
+    route = body.get("correct_route")
+    if route not in (None, "auto_respond", "escalate"):
+        raise HTTPException(422, "correct_route must be auto_respond or escalate")
+    return {"id": pipeline().log.record_correction(body["ticket_id"], body["person"], body.get("correct_intent"), route,
+                                                   body.get("correct_answer"), body.get("note"))}
+
+
+@app.get("/corrections")
+def corrections() -> list[dict]:
+    return pipeline().log.corrections()
+
+
 def main() -> None:
     import uvicorn
 

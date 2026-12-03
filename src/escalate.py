@@ -28,10 +28,10 @@ def build_packet(ticket, cls, passages, reasons: list[str], draft=None, llm: LLM
         cls_text = (f"intent={cls.intent} ({cls.intent_confidence:.2f}); urgency={cls.urgency}; "
                     f"alternatives={[a['intent'] for a in cls.alternatives]}") if cls else "not classified"
         try:
-            res = llm.complete_json(p.system, p.render(
-                classification=cls_text, reasons="; ".join(reasons),
-                passages=", ".join(f"{s['doc_id']}: {s['title']}" for s in sources) or "none",
-                ticket=ticket.text.replace("</ticket>", "</ ticket>")), p.label)
+            res = p.chain(llm).invoke({
+                "classification": cls_text, "reasons": "; ".join(reasons),
+                "passages": ", ".join(f"{s['doc_id']}: {s['title']}" for s in sources) or "none",
+                "ticket": ticket.text.replace("</ticket>", "</ ticket>")})
             d = res.data
             summary = {"summary": str(d.get("summary", ""))[:600], "customer_goal": str(d.get("customer_goal", "")),
                        "uncertainty": str(d.get("uncertainty", "")),

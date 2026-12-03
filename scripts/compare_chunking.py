@@ -35,7 +35,7 @@ def evaluate(strategy: str, tickets, docs_path: str) -> dict:
     q = lambda xs, p: sorted(xs)[int(p * (len(xs) - 1))]
     return {
         "strategy": strategy,
-        "chunks": r.collection.count(),
+        "chunks": r.size,
         "answerable_tickets": n_ans,
         "hit@1": round(hit1 / n_ans, 3),
         "hit@3": round(hit3 / n_ans, 3),

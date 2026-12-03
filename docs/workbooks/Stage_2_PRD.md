@@ -16,9 +16,7 @@ Evidence references use the Stage 1 workbook: **S1 §n** = section, **D1–D6** 
 
 ## 2. The problem in one paragraph
 
-> _Copied from Stage 1 §6 (DRAFT — keep the two in sync after you rewrite it)._
->
-> CloudServe's support team is not short of answers; it is short of a way to reach them. Seven in ten tickets ask questions that CloudServe's own reviewed help articles already answer, yet agents cannot find those articles quickly in the words customers use, so they answer from memory, hesitate, and pass nearly four in ten of those answerable tickets up to senior staff, who then start again without any notes. Because the queue is worked oldest-first, the most urgent problems, and the largest customers, wait the longest. The result is half-day waits, fewer than half of tickets solved first time, and frustrated customers. What CloudServe needs is for every ticket to be matched to the right article straight away: answered directly, with the source shown, when that is safe, and otherwise passed to the right person with the summary, the relevant articles and what is still uncertain already attached.
+Copy from Stage 1 when written. VIVEK TO WRITE. The course rules say AI must not write the problem statement.
 
 ## 3. Who this is for
 

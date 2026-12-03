@@ -21,6 +21,7 @@ class Ticket(BaseModel):
     body: str = ""
     received_at: str | None = None
     customer_id: str | None = None
+    customer_name: str = ""  # used only to keep names out of replies
     customer_tier: str = "unknown"
     customer_region: str = "unknown"
     language_fluency: str = "unknown"
@@ -69,6 +70,7 @@ def normalise(raw: Any, index: int = 0) -> Ticket:
         body=body,
         received_at=raw.get("received_at"),
         customer_id=raw.get("customer_id"),
+        customer_name=_clean(raw.get("customer_name")),
         customer_tier=_clean(raw.get("customer_tier")) or "unknown",
         customer_region=_clean(raw.get("customer_region")) or "unknown",
         language_fluency=_clean(raw.get("language_fluency")) or "unknown",

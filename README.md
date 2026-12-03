@@ -73,7 +73,7 @@ Messages follow Conventional Commits, for example `fix(api): stop replies`. `com
 | File | Requirement | What it does |
 |---|---|---|
 | `src/ingest.py` | FR-01 | Normalises the four channels into one `Ticket`; never raises |
-| `src/retrieve.py` | FR-04 | Whole-article Chroma index, cosine scores, 0.30 relevance threshold |
+| `src/retrieve.py` | FR-04 | Hybrid search with LangChain Chroma and BM25, 0.30 relevance threshold |
 | `src/classify.py` | FR-02/03 | Calibrated intent + urgency, top-3 alternatives, fallback |
 | `src/route.py` | FR-05 | Two gates: before drafting (must-not, confidence, P(auto) ≥ 0.65, article found) and after (not unsure, guardrails pass) |
 | `src/generate.py` | FR-06 | PR-01 grounded draft with citations; automated-reply disclosure |
@@ -91,4 +91,4 @@ Messages follow Conventional Commits, for example `fix(api): stop replies`. `com
 | `docs/runs/` | — | Copies of metrics reports referenced in the workbooks |
 
 ## Attribution
-Discovery scripts and workbook drafts were produced with AI assistance (Claude); declared in the report.
+Claude (AI) wrote the code, tests, prompts, scripts and workbook drafts, directed by Vivek Ananth. `architecture.jpeg` was supplied by Vivek Ananth. Open-source packages are listed in `requirements.txt`.
