@@ -101,3 +101,11 @@ Each entry: decision, evidence, trade-off, and the requirement it serves. Dates 
 - **Fix 2:** a draft that says a person will act next is blocked, so the ticket joins the waiting list.
 - **Checked:** neither rule fired on the 500 development tickets, the 80 validation tickets or the 120 saved drafts from two runs. So there were no false alarms, but that data has no real refund requests either. The evidence that the rules catch them is the hand-written tests and the demo ticket.
 - **Limit:** both rules look for set wording, so an unusual wording can be missed.
+
+## D-18 Final check of merged code (3 December)
+- Clean clone of `develop` (a0de48c): pip install worked, 86 tests passed, model trained.
+- 80 validation tickets, nothing saved, 20 s apart: 57 answered, 20 escalated, 3 blocked, 0 errors, 75 model calls, reply p95 1.96 s. Report: `docs/runs/final_validation_metrics.md`.
+- A rerun with saved answers changed 0 decisions. With no model keys, all 80 tickets escalated and the run finished.
+- The follow-up rule blocked VAL-0013, VAL-0040 and VAL-0041. All three said "we'll investigate further" if the customer still had questions, which is a conditional offer. The labels say all three could be answered, so the rule cost three good answers. It was not changed after this result.
+- Fairness is still not met: tier 20.8, region 20.7, fluency 17.5, channel 12.8, length 6.9 points. 16 of 57 answers were labelled for a person.
+- The fluency gap fell from 22.4 partly because the new rule blocked correct replies to fluent customers. That is not a fairness improvement.
