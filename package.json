@@ -1,0 +1,13 @@
+{
+  "name": "cloudserve-support-tooling",
+  "private": true,
+  "description": "Commit message checks only. The application is Python.",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "commitlint": "commitlint --from origin/develop --to HEAD --verbose"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0"
+  }
+}
