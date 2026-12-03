@@ -59,7 +59,7 @@ All run on every ticket in every mode (there is no flag to turn them off), all a
 | Step | What to do | Who does it | How long it should take |
 |---|---|---|---|
 | 1. Detect | Alert sources: a customer or agent reports a wrong/unsafe reply; Grafana shows guardrail blocks or provider failures spiking, or the intent-confidence distribution shifting; weekly review of a sample of automatic answers | On-call support lead | Within 15 min of the alert |
-| 2. Contain | Set `AUTO_RESPOND_ENABLED=false` (kill switch). Every new ticket escalates with its hand-over packet; nothing else changes. Confirm with `GET /health` (`auto_respond_enabled: false`) | On-call support lead (any tier-two engineer may do it) | < 5 min |
+| 2. Contain | Create `storage/AUTO_RESPOND_OFF` (kill switch). Every new ticket escalates with its hand-over packet; nothing else changes. Confirm with `GET /health` (`auto_respond_enabled: false`) | On-call support lead (any tier-two engineer may do it) | < 5 min |
 | 3. Assess | Find affected tickets: `sqlite3 storage/decisions.db "select ticket_id, created_at, reason, sources_used, prompt_version from decisions where stage='final' and action_taken='auto_respond' and created_at >= '<start>'"`. For each, check the cited article: wrong article (system fault) or wrong article content (documentation fault, send to Ines) | Tier-two engineer (Daniel) + technical writer (Ines) | < 2 h |
 | 4. Notify | Contact every customer who received a wrong answer with the correct one. Tell the Head of Support; if private data was involved, the compliance owner the same day | Head of Support (Marcus) | Same business day |
 | 5. Remediate | Fix the cause (article, prompt version, threshold or guardrail pattern), add the failing ticket to the tests, rerun the harness on dev and validation and compare to the last report | Student / engineering owner | 1–3 days |
@@ -69,10 +69,10 @@ All run on every ticket in every mode (there is no flag to turn them off), all a
 
 | Question | Your answer |
 |---|---|
-| What is the mechanism? | Environment variable `AUTO_RESPOND_ENABLED=false` (in `.env` or the process environment). `pre_route` reads it on every ticket and escalates with the reason "automatic replies are switched off (kill switch)" |
+| What is the mechanism? | Create the file `storage/AUTO_RESPOND_OFF`, or set the environment variable `AUTO_RESPOND_ENABLED=false` (in `.env` or the process environment). `pre_route` reads it on every ticket and escalates with the reason "automatic replies are switched off (kill switch)" |
 | Who is authorised to use it? | Head of Support, the on-call support lead, any tier-two engineer |
-| How long until it takes effect? | Next ticket for a new process or batch run; immediately for the API once the variable is changed in its environment and the process restarted (< 1 min). No code change or deployment |
-| What happens to tickets in flight? | A ticket already past routing finishes; every later ticket escalates with its full hand-over packet. Nothing is dropped; every decision is logged |
+| How long until it takes effect? | Next ticket for a new process or batch run; at once for a running API by creating `storage/AUTO_RESPOND_OFF`; the variable needs a restart |
+| What happens to tickets in flight? | The switch is checked again just before sending, so a ticket being drafted also escalates with its full hand-over packet. Nothing is dropped; every decision is logged |
 | How is it tested? | `tests/test_classify_route.py::test_kill_switch_escalates_everything`; demo: run the harness with `AUTO_RESPOND_ENABLED=false` and see 0 automatic answers |
 
 ## 6. The declaration
@@ -86,6 +86,6 @@ All run on every ticket in every mode (there is no flag to turn them off), all a
 
 ## 7. What is not met, stated plainly
 
-- Latency p95 < 3 s: **not met** on the free tier (model calls ~8 s with rate-limit spacing). Classification + retrieval alone take ~20 ms.
-- Cross-group variation < 5 pts: **not met** for fluency (27.7 pts), ticket length (16.5) and channel (13.5) on 80 tickets.
+- Latency p95 < 3 s: **met** when tickets arrive 20 s apart (2.12 s, 60 replies, 3 Dec); **not met** back to back on the free tier (~55 s).
+- Cross-group variation < 5 pts: **not met**. Latest run, 80 tickets: fluency 22.4, region 17.3, tier 16.1, length 13.8, channel 10.3. The tables above are the 1 December run.
 - Hallucination rate and citation accuracy (human-judged): to be measured in week 4 on a reviewed sample; automatic proxies are 100% of citations resolving to retrieved articles and 97.7% of sent replies citing an expected article.

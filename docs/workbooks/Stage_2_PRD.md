@@ -7,10 +7,10 @@
 | Field | Value |
 |---|---|
 | Version | 1.0 |
-| Written by | _[your name]_ (drafted with AI assistance — declare in report) |
+| Written by | Vivek Ananth (drafted with AI assistance — declare in report) |
 | Date | 30 November 2026 |
 | Status | Draft for review |
-| Approved by | _[Marcus Adeyemi, Head of Support — role-played approval]_ |
+| Approved by | Not approved: no real reviewer |
 
 Evidence references use the Stage 1 workbook: **S1 §n** = section, **D1–D6** = disagreement rows.
 

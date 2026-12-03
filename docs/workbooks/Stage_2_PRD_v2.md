@@ -7,10 +7,10 @@
 | Field | Value |
 |---|---|
 | Version | 2.0 (revised after the first full validation runs; changes listed in Stage 5 and marked **[v2]** below) |
-| Written by | _[your name]_ (drafted with AI assistance — declare in report) |
+| Written by | Vivek Ananth (drafted with AI assistance — declare in report) |
 | Date | 30 November 2026 (v1.0); 1 December 2026 (v2.0) |
 | Status | Revised |
-| Approved by | _[Marcus Adeyemi, Head of Support — role-played approval]_ |
+| Approved by | Not approved: no real reviewer |
 
 Evidence references use the Stage 1 workbook: **S1 §n** = section, **D1–D6** = disagreement rows.
 
@@ -37,7 +37,7 @@ Evidence references use the Stage 1 workbook: **S1 §n** = section, **D1–D6** 
 | FR-02 | The system shall classify every ticket into one of the 22 intents and one of 3 urgency levels, with a numeric confidence in [0,1] and the top-3 alternatives, and return a defined fallback (`unclear_request`, confidence 0) when it cannot classify. | Must | S1 §3 step 2; D5 (urgency unused) | Every output has intent, urgency, confidence ∈ [0,1], alternatives; precision ≥ 85% on held-out dev split (A3) |
 | FR-03 | The classifier confidence shall be calibrated: within each confidence band, stated confidence is within 5 points of observed accuracy on held-out data. | Must | Brief governance condition; Marcus ("I'd rather it said nothing than something wrong") | Calibration table produced by the harness; max |stated − observed| ≤ 0.05 in bands with ≥ 20 items |
 | FR-04 | The system shall retrieve passages from the 29-article corpus only, returning ranked passages with scores and `doc_id`s, and return no passages when the best score is below a relevance threshold. | Must | D4 (71% answerable; search is the failure); Ines (keyword search fails on customer phrasing) | Returned `doc_id`s exist in the corpus (A4); retrieval hit rate vs `expected_doc_ids` reported; empty result for irrelevant queries |
-| FR-05 | **[v2]** The system shall auto-respond only when **all** hold: intent is not in the must-not set; intent confidence ≥ 0.80; calibrated P(auto) ≥ T, where T is the lowest-cost threshold on grouped cross-validated development data with a wrong automatic answer costing 3× an unnecessary escalation (client-approved parameter, currently 0.65); retrieval returned ≥ 1 passage above 0.30; the drafted answer is not marked unsure; all guardrails pass. Otherwise it escalates (or blocks, if a guardrail fired). Same input → same decision. | Must | D1, D6; Marcus failure condition; build evidence D-07 | Same ticket twice → identical decision (A5); zero auto-responses to `must_not_auto_respond` tickets; threshold sweep table published with every retrain |
+| FR-05 | **[v2]** The system shall auto-respond only when **all** hold: intent is not in the must-not set; intent confidence ≥ 0.80; calibrated P(auto) ≥ T, where T is the lowest-cost threshold on grouped cross-validated development data with a wrong automatic answer costing 3× an unnecessary escalation (proposed ratio, not yet approved by the client; T is currently 0.65); retrieval returned ≥ 1 passage above 0.30; the drafted answer is not marked unsure; all guardrails pass. Otherwise it escalates (or blocks, if a guardrail fired). Same input → same decision. | Must | D1, D6; Marcus failure condition; build evidence D-07 | Same ticket twice → identical decision (A5); zero auto-responses to `must_not_auto_respond` tickets; threshold sweep table published with every retrain |
 | FR-06 | The system shall generate replies only from retrieved passages, cite the `doc_id` for each claim, state plainly when it is unsure, include a line saying the reply was drafted automatically, and never make commitments about refunds, timelines or data location. | Must | Ravi (honest, cited, labelled automated); Ines (wants the source article); Daniel (no money / data-location commitments) | Every citation resolves to a retrieved passage (A6); output parses into the defined schema |
 | FR-07 | Every generated reply shall pass guardrails before release: private data, grounding (unsupported claims), instruction integrity (prompt injection), scope/commitments, confidence floor. Any failure blocks the reply and escalates; it is never redacted-and-sent. | Must | S1 §5 risk register; Marcus compliance | Engineered tickets for each guardrail are blocked (A7); guardrail results logged for every reply |
 | FR-08 | Every escalation shall carry a context packet: one-paragraph summary, predicted intent/urgency with confidence, retrieved sources, a draft reply where one exists, and a plain statement of what the system was unsure about and why it escalated. | Must | Daniel ("show its working"); Sofia ("a draft and the relevant page") | 100% of escalations in a run include all packet fields |
@@ -53,7 +53,7 @@ Evidence references use the Stage 1 workbook: **S1 §n** = section, **D1–D6** 
 
 | ID | Category | Requirement | How it will be verified |
 |---|---|---|---|
-| NFR-01 | Latency | **[v2]** Automated first reply < 5 min from arrival (met: median ~8 s). p95 < 3 s applies to classification + retrieval + routing (met: ~20 ms); end-to-end p95 including the free-tier model call is reported, not targeted (~16 s) | Harness latency figures (median, p95) |
+| NFR-01 | Latency | **[v2]** Automated first reply < 5 min from arrival (met). p95 < 3 s applies to classification + retrieval + routing (met: ~20 ms, 1 Dec); end-to-end p95 < 3 s is kept as the target: met at 20 s spacing (2.12 s), not met back to back on the free tier | Harness latency figures (median, p95) |
 | NFR-02 | Availability | Pipeline continues when the model provider is down: tickets escalate with context; no crash | Test with provider disconnected (A11) |
 | NFR-03 | Accuracy | Intent precision ≥ 85%; hallucination ≤ 5% on ≥ 50 human-reviewed replies; citation accuracy ≥ 95% | Harness + manual review sample |
 | NFR-04 | Privacy | Zero private data in outbound replies; ticket fields of other customers never included in prompts; keys only in `.env` | PII scan of every reply; repo credential scan |

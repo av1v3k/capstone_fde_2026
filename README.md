@@ -1,6 +1,6 @@
 # CloudServe Support Resolution System — Capstone
 
-Forward Deployed AI Engineering capstone. Status: **Weeks 1–2 of the build done**: ingest, retrieval, calibrated classifier with a data-chosen routing threshold, grounded answer drafting through OpenRouter, five guardrails, escalation hand-over packets, SQLite decision log, provider failure handling, kill switch, evaluation harness.
+Forward Deployed AI Engineering capstone. Status: **Weeks 1–3 of the build done**: ingest, retrieval, calibrated classifier with a data-chosen routing threshold, grounded answer drafting through OpenRouter, five guardrails, escalation hand-over packets, SQLite decision log, provider failure handling, kill switch, evaluation harness.
 
 ## What this will be
 A pipeline that ingests support tickets from four channels, classifies intent and urgency with calibrated confidence, retrieves from CloudServe's 29 reviewed KB articles, and either sends a cited, guardrailed answer or escalates with a context packet. Every decision is logged. See `docs/workbooks/` for the evidence and requirements behind it.
@@ -54,7 +54,7 @@ python -m scripts.compare_chunking --tickets "$DATA_DIR/development_tickets.json
 ```
 The Chroma index is built automatically on first use in `storage/chroma`. Model replies are cached in `storage/llm_cache`, so a rerun costs no quota.
 
-**Kill switch:** set `AUTO_RESPOND_ENABLED=false` in `.env` (or the environment) and every ticket escalates. **Try a guardrail:** run the harness on `evaluation/guardrail_tickets.json`.
+**Kill switch:** create `storage/AUTO_RESPOND_OFF` and every ticket escalates at once, even in a running API (delete it to resume). `AUTO_RESPOND_ENABLED=false` works too, but needs a restart. **Person approval:** `REVIEW_MODE=all`. **Waiting list for people:** `GET /queue`. **Try a guardrail:** run the harness on `evaluation/guardrail_tickets.json`.
 
 ### API and monitoring
 ```bash
@@ -62,6 +62,9 @@ python -m src.api                      # http://127.0.0.1:8000/docs ; POST /tick
 docker compose -f monitoring/docker-compose.yml up   # Prometheus :9090, Grafana :3000 (dashboard "CloudServe support")
 python -m evaluation.harness --input ... --output ... --metrics-port 8001   # expose metrics during a batch run
 ```
+
+### Commit messages and changelog
+Messages follow Conventional Commits, for example `fix(api): stop replies`. `commitlint` checks them in pull requests (`npm install`, then `npm run commitlint` to check your own; Node 22.12+). Each push to `develop` adds its commits to `changelog.md`.
 
 ### Continuous integration
 `.github/workflows/ci.yml` runs the test suite and a credential check on every push and pull request. No secrets are needed.
