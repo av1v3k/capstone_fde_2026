@@ -54,6 +54,7 @@
 
 | Date | Task | Stage | Hours | What it produced | Blocked by anything? |
 |---|---|---|---|---|---|
+| 3 Dec 2026 | Final run, score sheet, report draft, video guide (AI-assisted, declare) | 6 | _[ ]_ | Files in `Week4` | Scoring and recording need Vivek |
 
 ## 6. Estimates against reality
 

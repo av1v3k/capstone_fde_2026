@@ -5,7 +5,9 @@ storage/
 evaluation/results/*
 !evaluation/results/.gitkeep
 # datasets live in the capstone pack, not in this repo
-data/
+data/*
+!data/README.md
+!data/sample_tickets.json
 # python
 .venv/
 __pycache__/

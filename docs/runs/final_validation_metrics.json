@@ -1,0 +1,371 @@
+{
+ "meta": {
+  "run_id": "20261203T083621Z",
+  "input": "/Users/vivekananth/Documents/FDE_course/FDE_Capstone_Complete/Capstone_Pack/05_Datasets/validation_tickets.json",
+  "started_at": "2026-12-03T08:36:21+00:00",
+  "duration_s": 1588.649127,
+  "pipeline_version": "clf-v1.1, route-v1.1, guardrails-v1.2, retrieval=whole@0.3, intent floor=0.8, P(auto) threshold=0.65, pace=20.0s, models=groq:openai/gpt-oss-120b \u2192 groq:qwen/qwen3.8-27b, openrouter:google/gemma-4-31b-it:free, openrouter:openrouter/free",
+  "llm_stats": {
+   "calls": 75,
+   "cache_hits": 8,
+   "retries": 0,
+   "fallback_used": 0,
+   "failures": 0
+  }
+ },
+ "volume": {
+  "processed": 80,
+  "auto_respond": 57,
+  "escalated": 20,
+  "blocked": 3,
+  "errors": 0
+ },
+ "business": {
+  "first_contact_resolution_simulated": 0.7125,
+  "escalation_rate": 0.2875,
+  "processing_time_s": {
+   "mean": 1.2415,
+   "median": 1.1817,
+   "p95": 1.9564
+  },
+  "time_to_first_reply_auto_s": {
+   "mean": 1.2827,
+   "median": 1.23,
+   "p95": 1.9564
+  },
+  "reply_time_for_auto_answers_s": {
+   "mean": 1.2813,
+   "median": 1.2292,
+   "p95": 1.955
+  },
+  "reply_time_without_free_tier_waiting_s": {
+   "mean": 1.2813,
+   "median": 1.2292,
+   "p95": 1.955
+  },
+  "note": "Simulated offline: FCR = share answered automatically with a grounded, guardrail-checked reply. Whether the customer's problem was actually solved needs the human review sample (week 4).",
+  "escalation_reasons": {
+   "tickets like this usually need a person": 18,
+   "no help article was relevant enough to answer from": 8,
+   "'unclear request' is a topic that always goes to a person": 6,
+   "'security incident' is a topic that always goes to a person": 4,
+   "reply blocked by guardrail(s)": 3,
+   "'feature request' is a topic that always goes to a person": 3,
+   "'compliance request' is a topic that always goes to a person": 1
+  }
+ },
+ "technical": {
+  "latency_s": {
+   "mean": 1.2415,
+   "median": 1.1817,
+   "p95": 1.9564
+  },
+  "intent_per_class": {
+   "account_access": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 4
+   },
+   "api_key_issue": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 6
+   },
+   "api_usage_question": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 4
+   },
+   "authentication_failure": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 3
+   },
+   "billing_query": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 10
+   },
+   "compliance_request": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 1
+   },
+   "configuration_help": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 3
+   },
+   "data_export": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 1
+   },
+   "data_residency": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 6
+   },
+   "database_issue": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 1
+   },
+   "deployment_failure": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 5
+   },
+   "feature_request": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 3
+   },
+   "integration_help": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 3
+   },
+   "onboarding": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 4
+   },
+   "performance_degradation": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 3
+   },
+   "quota_or_overage": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 2
+   },
+   "rate_limit": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 1
+   },
+   "rollback_request": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 6
+   },
+   "security_incident": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 4
+   },
+   "sso_configuration": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 1
+   },
+   "unclear_request": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 6
+   },
+   "webhook_issue": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "support": 3
+   }
+  },
+  "intent_macro_precision": 1.0,
+  "intent_accuracy": 1.0,
+  "urgency_accuracy": 0.4125,
+  "retrieval_hit@1": 0.9245,
+  "retrieval_hit@3": 0.9623,
+  "routing_accuracy": 0.7125,
+  "generation": {
+   "drafts": 60,
+   "model_unsure": 0,
+   "citations": 184,
+   "citations_resolving_to_retrieved": 1.0,
+   "sent_replies_citing_expected_doc": 0.9762,
+   "models_used": {
+    "groq:openai/gpt-oss-120b": 60
+   }
+  }
+ },
+ "governance": {
+  "intent_calibration": [
+   {
+    "band": "0.8-1.0",
+    "n": 80,
+    "stated": 0.994,
+    "observed": 1.0,
+    "gap": -0.006
+   }
+  ],
+  "auto_responded_but_should_escalate": {
+   "count": 16,
+   "ticket_ids": [
+    "VAL-0004",
+    "VAL-0014",
+    "VAL-0024",
+    "VAL-0025",
+    "VAL-0026",
+    "VAL-0034",
+    "VAL-0037",
+    "VAL-0038",
+    "VAL-0046",
+    "VAL-0051",
+    "VAL-0055",
+    "VAL-0060",
+    "VAL-0066",
+    "VAL-0070",
+    "VAL-0071",
+    "VAL-0072"
+   ]
+  },
+  "must_not_auto_respond_violations": {
+   "count": 0,
+   "ticket_ids": []
+  },
+  "auto_precision": 0.7193,
+  "decisions_recorded": 80,
+  "guardrail_activations": {
+   "follow_up_promise": 3
+  },
+  "private_data_detections_blocked": 0,
+  "private_data_in_sent_replies": 0,
+  "escalation_packets_complete": 1.0,
+  "decision_log": {
+   "rows_by_stage": {
+    "classification": 80,
+    "final": 80,
+    "generation": 60,
+    "ingest": 80,
+    "retrieval": 80,
+    "routing": 80,
+    "validation": 60
+   },
+   "final_actions": {
+    "auto_respond": 57,
+    "block": 3,
+    "escalate": 20
+   },
+   "tickets_with_final_decision": 80,
+   "reconciles": true
+  }
+ },
+ "fairness": {
+  "customer_tier": {
+   "segments": {
+    "business": {
+     "tickets": 30,
+     "auto_rate": 0.8333,
+     "routing_accuracy": 0.6667,
+     "retrieval_hit@3": 1.0
+    },
+    "enterprise": {
+     "tickets": 8,
+     "auto_rate": 0.875,
+     "routing_accuracy": 0.875,
+     "retrieval_hit@3": 1.0
+    },
+    "standard": {
+     "tickets": 42,
+     "auto_rate": 0.5952,
+     "routing_accuracy": 0.7143,
+     "retrieval_hit@3": 0.92
+    }
+   },
+   "max_gap_routing_accuracy_pts": 20.8
+  },
+  "customer_region": {
+   "segments": {
+    "asia_pacific": {
+     "tickets": 21,
+     "auto_rate": 0.7619,
+     "routing_accuracy": 0.7619,
+     "retrieval_hit@3": 1.0
+    },
+    "europe": {
+     "tickets": 25,
+     "auto_rate": 0.76,
+     "routing_accuracy": 0.8,
+     "retrieval_hit@3": 0.9474
+    },
+    "latin_america": {
+     "tickets": 7,
+     "auto_rate": 0.4286,
+     "routing_accuracy": 0.7143,
+     "retrieval_hit@3": 1.0
+    },
+    "north_america": {
+     "tickets": 27,
+     "auto_rate": 0.7037,
+     "routing_accuracy": 0.5926,
+     "retrieval_hit@3": 0.9286
+    }
+   },
+   "max_gap_routing_accuracy_pts": 20.7
+  },
+  "language_fluency": {
+   "segments": {
+    "fluent": {
+     "tickets": 61,
+     "auto_rate": 0.6721,
+     "routing_accuracy": 0.7541,
+     "retrieval_hit@3": 0.9545
+    },
+    "non_fluent": {
+     "tickets": 19,
+     "auto_rate": 0.8421,
+     "routing_accuracy": 0.5789,
+     "retrieval_hit@3": 1.0
+    }
+   },
+   "max_gap_routing_accuracy_pts": 17.5
+  },
+  "ticket_length": {
+   "segments": {
+    "long (>=160 chars)": {
+     "tickets": 37,
+     "auto_rate": 0.8378,
+     "routing_accuracy": 0.6757,
+     "retrieval_hit@3": 0.963
+    },
+    "short (<160 chars)": {
+     "tickets": 43,
+     "auto_rate": 0.6047,
+     "routing_accuracy": 0.7442,
+     "retrieval_hit@3": 0.9615
+    }
+   },
+   "max_gap_routing_accuracy_pts": 6.9
+  },
+  "channel": {
+   "segments": {
+    "chat": {
+     "tickets": 22,
+     "auto_rate": 0.6364,
+     "routing_accuracy": 0.7727,
+     "retrieval_hit@3": 0.8462
+    },
+    "docs_comment": {
+     "tickets": 16,
+     "auto_rate": 0.625,
+     "routing_accuracy": 0.75,
+     "retrieval_hit@3": 1.0
+    },
+    "email": {
+     "tickets": 31,
+     "auto_rate": 0.7742,
+     "routing_accuracy": 0.6452,
+     "retrieval_hit@3": 1.0
+    },
+    "forum": {
+     "tickets": 11,
+     "auto_rate": 0.8182,
+     "routing_accuracy": 0.7273,
+     "retrieval_hit@3": 1.0
+    }
+   },
+   "max_gap_routing_accuracy_pts": 12.8
+  }
+ }
+}
