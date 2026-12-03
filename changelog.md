@@ -4,6 +4,12 @@ Every commit on the `develop` branch, newest first.
 
 ## 2026-12-03
 
+- feat: follow the course design for langchain, hybrid search and feedback (`a95447e`, Vivek Ananth) <!-- a95447e86c795403b9baf37bba2168cd3c536643 -->
+- feat(pipeline): run the ticket steps with langgraph (`8731ad7`, Vivek Ananth) <!-- 8731ad70add19c68f96c1e3cb18a2c4eea299733 -->
+- docs: add final results and sample tickets (`1834b5a`, Vivek Ananth) <!-- 1834b5af738b9bd099898fb7a8653bd944079b4b -->
+
+## 2026-12-03
+
 - fix(guardrails): send refund requests and follow-up promises to a person (`7869dc1`, Vivek Ananth) <!-- 7869dc16f5ab4b3c20c75f2b9a55de8656342bea -->
 - fix(monitoring): show data on the dashboard from the first ticket (`9010c09`, Vivek Ananth) <!-- 9010c09eabc1b734a5ba6f3ca68432a0ea3a622e -->
 
