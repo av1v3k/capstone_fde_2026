@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Completed by | _[your name]_ |
+| Completed by | Vivek Ananth |
 | Date | 30 November 2026 |
 | Evidence used | `Stakeholder_Interviews.docx` (5 transcripts); `development_tickets.json` (500 tickets); `documentation.json` (29 articles); `ground_truth_responses.json` (200 answers) |
 | Validation set | Not opened for analysis (only its size and schema were checked) |

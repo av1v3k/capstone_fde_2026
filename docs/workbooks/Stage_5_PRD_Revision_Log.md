@@ -10,8 +10,8 @@
 |---|---|
 | New version number | 2.0 |
 | Date of revision | 1 December 2026 |
-| Who carried out the revision | _[your name]_ (drafted with AI assistance — declare) |
-| Who reviewed and agreed it | _[ ]_ |
+| Who carried out the revision | Vivek Ananth (drafted with AI assistance — declare) |
+| Who reviewed and agreed it | Not yet reviewed |
 | Number of requirements changed | 5 (FR-05, FR-12, NFR-01, NFR-06, NFR-07) |
 | Number of requirements added | 0 (FR-13 moved from cut to built) |
 | Number of requirements removed | 0 |
@@ -20,9 +20,9 @@
 
 | Requirement ID | What it said in version one | What it says now | What prompted the change | Agreed by |
 |---|---|---|---|---|
-| FR-05 | Auto-respond if not must-not, intent confidence ≥ threshold T chosen from data, ≥ 1 passage, guardrails pass | Adds calibrated P(auto) ≥ 0.65 chosen by a 3:1 wrong-answer cost, plus "draft not unsure" as a second gate | Stub router auto-answered 18 validation tickets that should escalate (auto precision 72.3%); threshold sweep showed no T reaches 90% precision from text (D-06, D-07) | _[Marcus — role-played]_ |
+| FR-05 | Auto-respond if not must-not, intent confidence ≥ threshold T chosen from data, ≥ 1 passage, guardrails pass | Adds calibrated P(auto) ≥ 0.65 chosen by a 3:1 wrong-answer cost, plus "draft not unsure" as a second gate | Stub router auto-answered 18 validation tickets that should escalate (auto precision 72.3%); threshold sweep showed no T reaches 90% precision from text (D-06, D-07) | Not yet agreed |
 | FR-12 | Order escalations by predicted urgency then age | Same, but packet states urgency is a hint | Urgency accuracy 49.6% (held-out dev), 41.2% (validation); 67 of 78 repeated texts carry different urgency labels (D-04) | |
-| NFR-01 | p95 < 3 s end to end | < 3 s for the pipeline (met, ~20 ms); model-call latency reported separately | Free-tier model calls ~8 s median with 8 s spacing for Groq's 8k tokens/min (week 2 run) | |
+| NFR-01 | p95 < 3 s end to end | 3 s target split on 1 Dec, then restored for the full reply on 3 Dec: 2.12 s at 20 s spacing | Free-tier model calls ~8 s median with 8 s spacing for Groq's 8k tokens/min (week 2 run) | |
 | NFR-06 | < 5 pts or reported with explanation | Release condition: non-fluent automatic answers go to agent review while the gap > 5 pts | Fluency routing-accuracy gap 27.7 pts (7/19 vs 8/61 wrongly auto-answered, p = 0.039) (D-13, D-14) | |
 | NFR-07 | £0, free-tier provider | Names Groq primary + OpenRouter fallback; ≤ 2 calls per ticket | OpenRouter's 50 requests/day cap escalated 50 of 80 tickets in one run (D-10) | |
 
@@ -59,6 +59,15 @@ Copied from PRD v1.0 §7. Fill "Did it hold?" from evidence only.
 | The model never says unsure (0 of 60 drafts, 0 of 39 dev tests with a stricter prompt) | A stricter prompt and rule-based signals both failed on dev data; labels are not predictable from text (D-14) | Another model or a trained answerability classifier: more data needed than the 500 dev tickets, and more free-tier quota | After shadow-mode data from real agents exists |
 | Escalation rate target ≤ 30% vs labels saying 37.8% should escalate | Meeting the target exactly would mean answering tickets that should go to a person | Lower threshold → more wrong answers (sweep table) | With Marcus, as part of approving the cost ratio |
 | Retrieval threshold 0.30 cannot separate answerable from unanswerable | It only filters off-topic text; answerability is handled by routing | — | — |
+
+### Evidence list for the reflection (facts only; the answers are for Vivek to write)
+
+- Urgency could not be predicted: 67 of 78 repeated texts have mixed labels (D-04).
+- The model never said it was unsure in 60 drafts (D-13); a stricter prompt did not help (D-14).
+- OpenRouter's limit of 50 free requests a day stopped a run (D-10).
+- The first clean-checkout run used saved answers (D-15, D-16).
+- The number check blocked correct replies because articles spell numbers as words (D-12).
+- Still open: fairness above 5 points, 16 of 60 answers labelled for a person (D-16).
 
 ## 5. Reflection — write in your own words (assessed as your judgement)
 
