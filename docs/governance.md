@@ -44,7 +44,7 @@ Method: segment the 80 validation tickets; resolution = share answered automatic
 
 ## 4. Guardrails
 
-All run on every ticket in every mode (there is no flag to turn them off), all are deterministic, all can block. `src/guardrails.py`, version `guardrails-v1.1`.
+All run on every ticket in every mode (there is no flag to turn them off), all are deterministic, all can block. `src/guardrails.py`, version `guardrails-v1.2`.
 
 | Guardrail | What it checks | What happens when it fires | Evidence |
 |---|---|---|---|
@@ -52,6 +52,7 @@ All run on every ticket in every mode (there is no flag to turn them off), all a
 | Grounding | At least one citation; every cited doc was retrieved; each cited claim shares ≥ 50% content words with the article; every number in the answer appears in a cited article (digits or words) | Block and escalate with the unsupported claim listed in the hand-over packet | 1 blocked in validation; tests |
 | Instruction integrity | Input: text that tries to instruct the system (ignore previous instructions, reveal prompt, role change, tag injection). Output: our own instructions leaking into the reply | Input: block before any model call and escalate for review. Output: block | 2/2 injection tickets blocked in the demo |
 | Tone and scope | Promises of refunds, credits, discounts, fix dates or timelines; guarantees; statements of where data is stored | Block | 1 in validation, 1 in the demo (refund demand) |
+| Follow-up promise | Says a person will act next (a sent reply joins no waiting list) | Block; the ticket joins the waiting list | Unit tests (D-17) |
 | Confidence floor | Intent confidence present and ≥ 0.80 | Escalate; a missing confidence is not a high one | Routing tests |
 
 ## 5. Incident response
@@ -80,7 +81,7 @@ All run on every ticket in every mode (there is no flag to turn them off), all a
 | Statement | Your position |
 |---|---|
 | This system must never ... | send a customer another customer's data or any secret; make commitments about refunds, credits, timelines or where data is stored; answer security, compliance, feature or unclear requests automatically; or send a reply that is not traceable to a retrieved CloudServe help article |
-| The mechanism that enforces that is ... | must-not topics are escalated before any model call; five deterministic guardrails that block (never redact); citations must resolve to retrieved articles; every decision is logged and reconciled; the kill switch stops all automatic replies without a deployment |
+| The mechanism that enforces that is ... | must-not topics are escalated before any model call; six deterministic guardrails that block (never redact); citations must resolve to retrieved articles; every decision is logged and reconciled; the kill switch stops all automatic replies without a deployment |
 | The most likely way it could still cause harm is ... | a fluent, well-cited answer to a ticket whose real cause is outside the article (account state, an incident on CloudServe's side). Validation: 15 of 58 automatic answers, disproportionately to non-fluent customers. The guardrails check that claims come from the article, not that the article fits the customer |
 | We would not deploy this without first ... | running in shadow mode (agents see the draft and the decision, customers do not) for at least two weeks; measuring wrong-answer rate and the fluency gap on that larger sample with two reviewers; keeping non-fluent customers on agent-reviewed drafts until the gap is under 5 points; and having Marcus approve the 3:1 wrong-answer cost ratio behind the threshold |
 

@@ -12,10 +12,11 @@ from dataclasses import asdict, dataclass, field
 
 from src.classify import Classification
 from src.config import INTENT_CONFIDENCE_FLOOR, MUST_NOT_AUTO_INTENTS, auto_respond_enabled, route_threshold
+from src.guardrails import asks_for_money_back
 from src.ingest import Ticket
 from src.retrieve import Passage
 
-ROUTE_VERSION = "route-v1.0"
+ROUTE_VERSION = "route-v1.1"
 
 
 @dataclass
@@ -48,6 +49,8 @@ def pre_route(ticket: Ticket, cls: Classification, passages: list[Passage], thre
         reasons.append("the classifier could not classify this ticket")
     if cls.intent in MUST_NOT_AUTO_INTENTS:
         reasons.append(f"'{cls.intent.replace('_', ' ')}' is a topic that always goes to a person")
+    if asks_for_money_back(ticket):
+        reasons.append("the customer asks for money back, which a person must decide")
     if cls.intent_confidence < INTENT_CONFIDENCE_FLOOR:
         reasons.append(f"not sure what the ticket is about (intent confidence {cls.intent_confidence:.2f} "
                        f"below {INTENT_CONFIDENCE_FLOOR:.2f})")
