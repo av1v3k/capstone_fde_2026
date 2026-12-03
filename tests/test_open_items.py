@@ -1,5 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 
+import pytest
 from fastapi.testclient import TestClient
 
 from src import api, config
@@ -29,8 +30,9 @@ def test_kill_switch_used_while_drafting_still_stops_the_reply(classifier, retri
     assert r["reply"] is None and "kill switch" in r["decision"]["reason"]
 
 
-def test_review_mode_sends_the_draft_to_a_person(classifier, retriever, fake_llm, monkeypatch):
-    monkeypatch.setenv("REVIEW_MODE", "all")
+@pytest.mark.parametrize("value", ["all", "ALL", "typo"])
+def test_review_mode_sends_the_draft_to_a_person(classifier, retriever, fake_llm, monkeypatch, value):
+    monkeypatch.setenv("REVIEW_MODE", value)
     r = Pipeline(classifier, retriever, fake_llm).process(normalise(AUTH))
     assert r["reply"] is None and r["escalation_packet"]["draft"]
 

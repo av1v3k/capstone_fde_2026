@@ -67,6 +67,7 @@ PROVIDERS = {
                    "extra": {"provider": {"require_parameters": True}, "reasoning": {"exclude": True}}},
 }
 # Person-approval mode: REVIEW_MODE=all sends every draft to a person to approve; nothing goes out automatically.
+# Any value other than off counts as on, so a typing mistake cannot switch approval off.
 def review_mode() -> str:
     return os.getenv("REVIEW_MODE", "off").strip().lower()
 
