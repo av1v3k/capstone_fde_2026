@@ -2,7 +2,7 @@
 
 POST /tickets accepts one ticket in the dataset schema and returns the decision with either the reply that would be
 sent or the hand-over packet. Labels, if present, are ignored. Every decision is written to the decision log
-(DATABASE_URL, default storage/decisions.db). The kill switch (AUTO_RESPOND_ENABLED) is read on every request.
+(DATABASE_URL, default storage/decisions.db). Creating storage/AUTO_RESPOND_OFF stops automatic replies at once (kill switch).
 """
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import os
 from functools import lru_cache
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from prometheus_client import make_asgi_app
 
 from src.config import auto_respond_enabled
@@ -38,8 +38,23 @@ def health() -> dict:
 def handle_ticket(ticket: dict[str, Any]) -> dict:
     raw = {k: v for k, v in ticket.items() if k not in ("labels", "history")}  # never let labels reach decisions
     r = pipeline().process(normalise(raw))
+    if r["decision"]["action"] != "auto_respond" and pipeline().log:
+        pipeline().log.send_to_person(r["ticket_id"], {"reasons": r["decision"]["reasons"], **(r["escalation_packet"] or {})})
     return {k: r[k] for k in ("ticket_id", "channel", "classification", "passages", "decision", "reply",
                               "escalation_packet", "guardrails", "latency_s")}
+
+
+@app.get("/queue")
+def queue() -> list[dict]:
+    """Tickets waiting for a person, most urgent first."""
+    return pipeline().log.waiting()
+
+
+@app.post("/queue/{item}/done")
+def queue_done(item: str, body: dict[str, str]) -> dict:
+    if not pipeline().log.close_item(item, body.get("person", "unknown"), body.get("outcome", "")):
+        raise HTTPException(404, "no waiting item with that id")
+    return {"status": "done"}
 
 
 def main() -> None:

@@ -41,6 +41,12 @@ class LLMResult:
     cached: bool
     latency_s: float
     prompt_version: str
+    wait_s: float = 0.0  # time spent waiting for our own rate limit, not for the model
+
+
+# Part of the cache key: change it whenever request parameters change.
+REQUEST_VERSION = "r2"
+MAX_TOKENS = 900
 
 
 def parse_json(text: str) -> dict:
@@ -66,6 +72,8 @@ class LLMClient:
         self.timeout, self.max_retries, self.min_interval = timeout, max_retries, min_interval
         self._key_override = api_key  # tests pass a key here; otherwise each provider reads its own env var
         self._last_call: dict[str, float] = {}
+        self._token_log: dict[str, list] = {}  # model -> [[time, tokens], ...] in the last minute
+        self._waited = 0.0
         self._lock = threading.Lock()
         self._consecutive_failures = 0
         self._open_until = 0.0
@@ -75,7 +83,7 @@ class LLMClient:
     def _cache_path(self, system: str, user: str) -> Path | None:
         if not self.cache_dir:
             return None
-        h = hashlib.sha256(json.dumps([self.models, system, user]).encode()).hexdigest()[:32]
+        h = hashlib.sha256(json.dumps([REQUEST_VERSION, self.models, system, user]).encode()).hexdigest()[:32]
         return self.cache_dir / f"{h}.json"
 
     @staticmethod
@@ -97,16 +105,31 @@ class LLMClient:
         provider, model = self._split(entry)
         spec = config.PROVIDERS[provider]
         interval = spec["min_interval_s"] if self.min_interval is None else self.min_interval
-        wait = interval - (time.monotonic() - self._last_call.get(provider, 0.0))
+        wait = interval - (time.monotonic() - self._last_call.get(provider, -1e9))
+        entry_log = None
+        if spec.get("tokens_per_minute") and self.min_interval is None:
+            need = (len(system) + len(user)) // 4 + MAX_TOKENS
+            log = self._token_log.setdefault(entry, [])
+            while True:  # wait until this request fits in the last minute's allowance
+                now = time.monotonic()
+                log[:] = [x for x in log if now - x[0] < 60]
+                if not log or sum(x[1] for x in log) + need <= spec["tokens_per_minute"]:
+                    break
+                pause = max(0.05, 60 - (now - log[0][0]))
+                time.sleep(pause)
+                self._waited += pause
+            entry_log = [time.monotonic(), need]
+            log.append(entry_log)
         if wait > 0:
             time.sleep(wait)
+            self._waited += wait
         self._last_call[provider] = time.monotonic()
         self.stats["calls"] += 1
         resp = requests.post(
             spec["url"],
             headers={"Authorization": f"Bearer {self._key(provider)}", "Content-Type": "application/json"},
-            json={"model": model, "temperature": 0, "max_tokens": 1500, "response_format": {"type": "json_object"},
-                  **spec["extra"],
+            json={"model": model, "temperature": 0, "max_tokens": MAX_TOKENS, "response_format": {"type": "json_object"},
+                  **spec["extra"], **({"reasoning_effort": "low"} if "gpt-oss" in model else {}),
                   "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]},
             timeout=self.timeout,
         )
@@ -117,6 +140,8 @@ class LLMClient:
             raise err
         resp.raise_for_status()
         body = resp.json()
+        if entry_log and (body.get("usage") or {}).get("total_tokens"):
+            entry_log[1] = body["usage"]["total_tokens"]
         if "choices" not in body:
             raise requests.HTTPError(f"no choices in response: {str(body)[:200]}", response=resp)
         return f"{provider}:{body.get('model', model)}", body["choices"][0]["message"]["content"] or ""
@@ -133,6 +158,7 @@ class LLMClient:
         with self._lock:
             if time.monotonic() < self._open_until:
                 raise ProviderUnavailable("provider marked unavailable after repeated failures (circuit open)")
+            self._waited = 0.0
             start, last_error, unreachable = time.monotonic(), "unknown", True
             for i, model in enumerate(chain):
                 if i < len(chain) - 1 and time.monotonic() < self._model_cooldown.get(model, 0):
@@ -148,7 +174,8 @@ class LLMClient:
                         if cache:
                             cache.parent.mkdir(parents=True, exist_ok=True)
                             cache.write_text(json.dumps({"model": used_model, "prompt_version": prompt_version, "data": data}))
-                        return LLMResult(data, used_model, False, round(time.monotonic() - start, 3), prompt_version)
+                        return LLMResult(data, used_model, False, round(time.monotonic() - start, 3), prompt_version,
+                                         round(self._waited, 3))
                     except LLMOutputError as exc:  # answered, but badly: one retry, then try the next model
                         last_error, unreachable = str(exc), False
                         if attempt >= 1:
@@ -161,7 +188,10 @@ class LLMClient:
                         if status in (400, 401, 403, 404):  # not retryable with this model
                             break
                     self.stats["retries"] += 1
-                    time.sleep(min(hinted, 20) if rate_limited and hinted else min(2 ** attempt, 8))
+                    pause = min(hinted, 20) if rate_limited and hinted else min(2 ** attempt, 8)
+                    time.sleep(pause)
+                    if rate_limited:
+                        self._waited += pause
                 if rate_limited:
                     self._model_cooldown[model] = time.monotonic() + 60
             self.stats["failures"] += 1

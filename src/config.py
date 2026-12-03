@@ -42,9 +42,15 @@ def route_threshold() -> float:
     return 0.5
 
 
-# Kill switch (Governance §5): set AUTO_RESPOND_ENABLED=false and every ticket escalates. Read on every ticket,
-# so it takes effect for the API without a restart.
+# Kill switch (Governance §5). Two ways to stop automatic replies:
+#   1. create the file storage/AUTO_RESPOND_OFF: checked on every ticket, so a RUNNING API stops at once;
+#   2. AUTO_RESPOND_ENABLED=false: read from the environment, so a running API must be restarted to see it.
+KILL_SWITCH_FILE = STORAGE_DIR / "AUTO_RESPOND_OFF"
+
+
 def auto_respond_enabled() -> bool:
+    if KILL_SWITCH_FILE.exists():
+        return False
     return os.getenv("AUTO_RESPOND_ENABLED", "true").strip().lower() not in {"0", "false", "no", "off"}
 
 
@@ -52,13 +58,19 @@ def auto_respond_enabled() -> bool:
 OPENROUTER_URL = os.getenv("OPENROUTER_URL", "https://openrouter.ai/api/v1/chat/completions")
 PROVIDERS = {
     "groq": {"url": "https://api.groq.com/openai/v1/chat/completions", "key_env": "GROQ_API_KEY",
-             "min_interval_s": float(os.getenv("GROQ_MIN_INTERVAL_S", "8")),  # free tier: 8,000 tokens/minute, ~1,300 per draft
-             "extra": {}},
+             "min_interval_s": float(os.getenv("GROQ_MIN_INTERVAL_S", "0")),
+             "tokens_per_minute": int(os.getenv("GROQ_TOKENS_PER_MINUTE", "8000")),  # free tier, per model
+             "extra": {"seed": 7}},
     "openrouter": {"url": OPENROUTER_URL, "key_env": "OPENROUTER_API_KEY",
                    "min_interval_s": float(os.getenv("LLM_MIN_INTERVAL_S", "3.0")),  # ~20 requests/minute, 50/day
                    # JSON-capable routes only; keep thinking models from spending the token budget
                    "extra": {"provider": {"require_parameters": True}, "reasoning": {"exclude": True}}},
 }
+# Person-approval mode: REVIEW_MODE=all sends every draft to a person to approve; nothing goes out automatically.
+def review_mode() -> str:
+    return os.getenv("REVIEW_MODE", "off").strip().lower()
+
+
 # Ordered "provider:model" chain. The first entries are tried first; later ones are fallbacks.
 _DEFAULT_CHAIN = ("groq:openai/gpt-oss-120b,groq:qwen/qwen3.8-27b,openrouter:google/gemma-4-31b-it:free,openrouter:openrouter/free"
                   if os.getenv("GROQ_API_KEY") else "openrouter:google/gemma-4-31b-it:free,openrouter:openrouter/free")

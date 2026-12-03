@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,6 +31,10 @@ CREATE TABLE IF NOT EXISTS decisions (
     prompt_version TEXT,
     requirement_ids TEXT
 );
+CREATE TABLE IF NOT EXISTS person_queue (
+    decision_id TEXT PRIMARY KEY, ticket_id TEXT NOT NULL, created_at TEXT NOT NULL,
+    packet TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'waiting', handled_by TEXT, outcome TEXT
+);
 CREATE INDEX IF NOT EXISTS ix_decisions_ticket ON decisions(ticket_id, stage);
 """
 
@@ -38,7 +43,8 @@ class DecisionLog:
     def __init__(self, path: str | Path = DATABASE_PATH, run_id: str | None = None):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.conn = sqlite3.connect(self.path)
+        self.conn = sqlite3.connect(self.path, check_same_thread=False)  # FastAPI uses several threads
+        self._lock = threading.Lock()
         self.conn.executescript(SCHEMA)
         self.run_id = run_id
 
@@ -47,7 +53,7 @@ class DecisionLog:
                confidence: float | None = None, alternatives=None, sources=None, threshold: float | None = None,
                guardrails=None, prompt_version: str | None = None, requirement_ids=()) -> str:
         decision_id = uuid.uuid4().hex
-        self.conn.execute(
+        self._write(
             "INSERT INTO decisions VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (decision_id, datetime.now(timezone.utc).isoformat(timespec="seconds"), self.run_id, ticket_id, stage,
              input_summary[:200], model_name, model_version, prediction, confidence,
@@ -55,8 +61,32 @@ class DecisionLog:
              json.dumps(sources) if sources is not None else None, threshold, action, reason,
              json.dumps(guardrails) if guardrails is not None else None, prompt_version, json.dumps(list(requirement_ids))),
         )
-        self.conn.commit()
         return decision_id
+
+    def _write(self, sql: str, args: tuple) -> int:
+        with self._lock:
+            n = self.conn.execute(sql, args).rowcount
+            self.conn.commit()
+            return n
+
+    # The hand-off to a person: every escalated or blocked ticket waits here until someone closes it.
+    def send_to_person(self, ticket_id: str, packet: dict) -> str:
+        item = uuid.uuid4().hex
+        self._write("INSERT INTO person_queue (decision_id, ticket_id, created_at, packet) VALUES (?,?,?,?)",
+                    (item, ticket_id, datetime.now(timezone.utc).isoformat(timespec="seconds"), json.dumps(packet)))
+        return item
+
+    def waiting(self) -> list[dict]:
+        with self._lock:
+            rows = self.conn.execute("SELECT decision_id, ticket_id, created_at, packet FROM person_queue "
+                                     "WHERE status='waiting'").fetchall()
+        items = [{"id": a, "ticket_id": b, "created_at": c, **json.loads(d)} for a, b, c, d in rows]
+        rank = {"high": 0, "medium": 1, "low": 2}
+        return sorted(items, key=lambda x: (rank.get((x.get("urgency") or {}).get("value"), 1), x["created_at"]))
+
+    def close_item(self, item: str, person: str, outcome: str) -> bool:
+        return self._write("UPDATE person_queue SET status='done', handled_by=?, outcome=? "
+                           "WHERE decision_id=? AND status='waiting'", (person, outcome, item)) == 1
 
     def reconcile(self) -> dict:
         q = lambda sql: self.conn.execute(sql, (self.run_id,)).fetchall()

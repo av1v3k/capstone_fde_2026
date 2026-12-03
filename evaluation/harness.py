@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -63,6 +64,9 @@ def compute_metrics(results: list[dict]) -> dict:
             "escalation_rate": _rate(len(esc) + len(blocked), n),
             "processing_time_s": summary([r["latency_s"] for r in results]),
             "time_to_first_reply_auto_s": summary([r["latency_s"] for r in auto]),
+            "reply_time_for_auto_answers_s": summary([r["reply_ready_s"] for r in auto if r.get("reply_ready_s") is not None]),
+            "reply_time_without_free_tier_waiting_s": summary(
+                [max(0.0, r["reply_ready_s"] - r["rate_limit_wait_s"]) for r in auto if r.get("reply_ready_s") is not None]),
             "note": "Simulated offline: FCR = share answered automatically with a grounded, guardrail-checked reply. "
                     "Whether the customer's problem was actually solved needs the human review sample (week 4).",
         },
@@ -159,6 +163,9 @@ def to_markdown(meta: dict, m: dict) -> str:
         f"- Processing time per ticket: median {b['processing_time_s']['median']:.3f} s, mean {b['processing_time_s']['mean']:.3f} s",
         f"- Time to first reply for automatic answers: median {b['time_to_first_reply_auto_s']['median']:.1f} s, "
         f"p95 {b['time_to_first_reply_auto_s']['p95']:.1f} s (baseline 8–12 h, target < 5 min)",
+        f"- Automatic reply time p95: {b['reply_time_for_auto_answers_s']['p95']:.2f} s in full; "
+        f"{b['reply_time_without_free_tier_waiting_s']['p95']:.2f} s leaving out waits for the free-tier limit "
+        "(that second figure is not the < 3 s target)",
         f"- {b['note']}", "",
         "## Technical", "",
         f"- Intent macro precision: {t.get('intent_macro_precision', 'n/a')} (target ≥ 0.85); accuracy {pct(t.get('intent_accuracy'))}",
@@ -198,7 +205,7 @@ def to_markdown(meta: dict, m: dict) -> str:
     return "\n".join(lines)
 
 
-def run(input_path: str, output_dir: str) -> Path:
+def run(input_path: str, output_dir: str, pace: float = 0.0) -> Path:
     started = datetime.now(timezone.utc)
     run_id = started.strftime("%Y%m%dT%H%M%SZ")
     out = Path(output_dir) / run_id
@@ -210,10 +217,13 @@ def run(input_path: str, output_dir: str) -> Path:
     results = []
     with (out / "results.jsonl").open("w") as fh:
         for i, ticket in enumerate(tickets, 1):
+            began = time.monotonic()
             r = pipeline.process(ticket)
             results.append(r)
             fh.write(json.dumps(r) + "\n")
             fh.flush()  # a crash or interruption still leaves every finished ticket on disk
+            if pace and i < len(tickets):  # tickets arrive apart, as they do in real life
+                time.sleep(max(0.0, pace - (time.monotonic() - began)))
             if i % 20 == 0 or i == len(tickets):
                 print(f"  processed {i}/{len(tickets)}", file=sys.stderr)
     from src.route import ROUTE_VERSION
@@ -224,7 +234,7 @@ def run(input_path: str, output_dir: str) -> Path:
             "duration_s": (datetime.now(timezone.utc) - started).total_seconds(),
             "pipeline_version": f"{MODEL_VERSION}, {ROUTE_VERSION}, {GUARDRAIL_VERSION}, retrieval={RETRIEVAL_STRATEGY}@{RETRIEVAL_MIN_SCORE}, "
                                 f"intent floor={CONFIDENCE_THRESHOLD}, P(auto) threshold={route_threshold()}, "
-                                f"models={MODEL_NAME} → {MODEL_FALLBACK}"}
+                                f"pace={pace}s, models={MODEL_NAME} → {MODEL_FALLBACK}"}
     metrics = compute_metrics(results)
     rec = log.reconcile()
     log.close()
@@ -251,11 +261,12 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--input", required=True, help="path to a ticket JSON file (dataset schema)")
     ap.add_argument("--output", required=True, help="directory for results; a dated sub-folder is created per run")
     ap.add_argument("--metrics-port", type=int, default=None, help="optional: expose Prometheus metrics on this port during the run")
+    ap.add_argument("--pace", type=float, default=0.0, help="optional: seconds between ticket arrivals")
     args = ap.parse_args(argv)
     if args.metrics_port:
         from prometheus_client import start_http_server
         start_http_server(args.metrics_port)
-    out = run(args.input, args.output)
+    out = run(args.input, args.output, args.pace)
     print(f"report: {out / 'metrics.md'}")
 
 
