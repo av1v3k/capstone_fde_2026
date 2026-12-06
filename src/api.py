@@ -29,6 +29,11 @@ if (UI_DIR / "index.html").exists():
     app.mount("/ui", StaticFiles(directory=UI_DIR, html=True), name="ui")
 
 
+from src.admin import router as admin_router  # noqa: E402
+
+app.include_router(admin_router)
+
+
 @app.get("/", include_in_schema=False)
 def home():
     return RedirectResponse("/ui/" if (UI_DIR / "index.html").exists() else "/docs")
@@ -39,18 +44,30 @@ def pipeline():
     from src.logging_store import DecisionLog
     from src.pipeline import Pipeline
 
-    return Pipeline(log=DecisionLog(run_id="api"))
+    from src import workspace as ws
+    from src.retrieve import Retriever
+
+    docs = ws.data_path("documentation")
+    retriever = Retriever(docs_path=docs, chroma_path=ws.index_dir()) if docs else None
+    return Pipeline(retriever=retriever, log=DecisionLog(run_id="api"))
 
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "auto_respond_enabled": auto_respond_enabled()}
+    from src.config import review_mode
+    return {"status": "ok", "auto_respond_enabled": auto_respond_enabled(),
+            "review_all": review_mode() not in {"", "off", "false", "0", "no"}}
 
 
 @app.post("/tickets")
 def handle_ticket(ticket: dict[str, Any]) -> dict:
+    try:
+        p = pipeline()
+    except (FileNotFoundError, RuntimeError) as exc:  # nothing trained or no articles yet
+        raise HTTPException(409, "Not ready: train the classifier (tab 3) and add the help articles (tab 2). "
+                                 f"Details: {type(exc).__name__}") from exc
     raw = {k: v for k, v in ticket.items() if k not in ("labels", "history")}  # never let labels reach decisions
-    r = pipeline().process(normalise(raw))
+    r = p.process(normalise(raw))
     if r["decision"]["action"] != "auto_respond" and pipeline().log:
         pipeline().log.send_to_person(r["ticket_id"], {"reasons": r["decision"]["reasons"], **(r["escalation_packet"] or {})})
     return {k: r[k] for k in ("ticket_id", "channel", "classification", "passages", "decision", "reply",

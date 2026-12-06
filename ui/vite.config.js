@@ -8,5 +8,5 @@ export default defineConfig({
   plugins: [react()],
   base: "/ui/",
   build: { outDir: "../src/static/ui", emptyOutDir: true },
-  server: { proxy: { "/tickets": api, "/queue": api, "/corrections": api, "/health": api } },
+  server: { proxy: { "/tickets": api, "/queue": api, "/corrections": api, "/health": api, "/admin": api } },
 });

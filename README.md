@@ -63,21 +63,28 @@ docker compose -f monitoring/docker-compose.yml up   # Prometheus :9090, Grafana
 python -m evaluation.harness --input ... --output ... --metrics-port 8001   # expose metrics during a batch run
 ```
 
-### Demo page (React)
-Start the API (`python -m src.api`) and open http://127.0.0.1:8000/. The page has three tabs.
+### Control page (React)
+Start the API once, then do everything else from the page:
+```bash
+./start.command          # or double-click start.command in Finder; same as: python -m src.api
+```
+It opens http://127.0.0.1:8000/ui/. The tabs are numbered in the order to work through them.
 
-| Part | What it shows |
+| Tab | What you do there |
 |---|---|
-| Top bar | Whether the API is running, and whether automatic replies are on or stopped by the kill switch |
-| **Try a ticket** | A form (channel, subject, message) and four sample buttons: Answered, To a person, Blocked, Refund |
-| · Decision | Answered automatically, sent to a person, or blocked, with the reasons and the time taken |
-| · Steps | Which of the LangGraph steps the ticket went through (`read_ticket` to `record`) |
-| · Classification | Topic, urgency, confidence, the chance it can be answered, and the top three topics |
-| · Articles found | The help articles found, best match first, with their meaning scores |
-| · Checks | Each safety check and whether it passed or failed |
-| · Reply or notes | The reply the customer would get, or the hand-over notes for a person |
-| **Waiting list** | Tickets sent to a person, most urgent first; a person can mark each one done |
-| **Corrections** | A form to record the right topic or route for a ticket, and the saved corrections |
+| Top bar | Shows whether the API is running, whether automatic replies are on, and whether a person approves every reply |
+| **1. Setup** | A checklist (model key, input data, search index, classifier, tests, monitoring) with the next step and a link to it; a button to test the model keys (key values are never shown) |
+| **2. Data** | Where each input file is read from (`DATA_DIR`), its size, fields and first rows; upload your own JSON file (saved in `storage/data/` and used instead), or go back to the original |
+| **3. Train** | Build the search index, train the classifier, watch the live output, then see the threshold table and the classifier report |
+| **4. Try a ticket** | Send one ticket (or a sample) and see the decision, the LangGraph steps, the classification, the articles, the checks, and the reply or hand-over notes |
+| **5. Full test run** | Run a whole ticket file (validation, guardrail or development) unattended with a progress bar; read the report (volume, business, technical, governance, fairness), download its files, open past runs |
+| **6. Waiting list** | Tickets sent to a person, most urgent first; mark each one done |
+| **7. Corrections** | Record the right topic or route for a ticket; see saved corrections |
+| **8. Decision log** | Every step of every decision, from this page's log or from any run, filtered by ticket |
+| **9. Monitoring** | Kill switch and person-approval switches; live counts; start and stop Prometheus and Grafana (Docker) and open them |
+| **10. Tests** | Run the automated tests and see the output |
+
+The page's own controls (`/admin/...`) answer only requests from this computer that come from the page.
 
 The built page in `src/static/ui` is committed, so it works without Node. To change it, edit `ui/src`, then rebuild (Node 22+):
 ```bash
