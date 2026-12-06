@@ -64,6 +64,21 @@ python -m evaluation.harness --input ... --output ... --metrics-port 8001   # ex
 ```
 
 ### Demo page (React)
+Start the API (`python -m src.api`) and open http://127.0.0.1:8000/. The page has three tabs.
+
+| Part | What it shows |
+|---|---|
+| Top bar | Whether the API is running, and whether automatic replies are on or stopped by the kill switch |
+| **Try a ticket** | A form (channel, subject, message) and four sample buttons: Answered, To a person, Blocked, Refund |
+| · Decision | Answered automatically, sent to a person, or blocked, with the reasons and the time taken |
+| · Steps | Which of the LangGraph steps the ticket went through (`read_ticket` to `record`) |
+| · Classification | Topic, urgency, confidence, the chance it can be answered, and the top three topics |
+| · Articles found | The help articles found, best match first, with their meaning scores |
+| · Checks | Each safety check and whether it passed or failed |
+| · Reply or notes | The reply the customer would get, or the hand-over notes for a person |
+| **Waiting list** | Tickets sent to a person, most urgent first; a person can mark each one done |
+| **Corrections** | A form to record the right topic or route for a ticket, and the saved corrections |
+
 The built page in `src/static/ui` is committed, so it works without Node. To change it, edit `ui/src`, then rebuild (Node 22+):
 ```bash
 cd ui && npm ci && npm run build
