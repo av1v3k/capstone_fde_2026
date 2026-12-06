@@ -56,12 +56,19 @@ The Chroma index is built automatically on first use in `storage/chroma`. Model 
 
 **Kill switch:** create `storage/AUTO_RESPOND_OFF` and every ticket escalates at once, even in a running API (delete it to resume). `AUTO_RESPOND_ENABLED=false` works too, but needs a restart. **Person approval:** `REVIEW_MODE=all`. **Waiting list for people:** `GET /queue`. **Try a guardrail:** run the harness on `evaluation/guardrail_tickets.json`.
 
-### API and monitoring
+### API, demo page and monitoring
 ```bash
-python -m src.api                      # http://127.0.0.1:8000/docs ; POST /tickets ; metrics at /metrics/
+python -m src.api                      # demo page: http://127.0.0.1:8000/ui/ ; API docs: /docs ; metrics: /metrics/
 docker compose -f monitoring/docker-compose.yml up   # Prometheus :9090, Grafana :3000 (dashboard "CloudServe support")
 python -m evaluation.harness --input ... --output ... --metrics-port 8001   # expose metrics during a batch run
 ```
+
+### Demo page (React)
+The built page in `src/static/ui` is committed, so it works without Node. To change it, edit `ui/src`, then rebuild (Node 22+):
+```bash
+cd ui && npm ci && npm run build
+```
+`npm run dev` serves it on port 5173 with live reload, using the API on port 8000.
 
 ### Commit messages and changelog
 Messages follow Conventional Commits, for example `fix(api): stop replies`. `commitlint` checks them in pull requests (`npm install`, then `npm run commitlint` to check your own; Node 22.12+). Each push to `develop` adds its commits to `changelog.md`.

@@ -1,4 +1,4 @@
-"""FR-13: HTTP interface. Start with `python -m src.api` (port 8000; docs at /docs, Prometheus metrics at /metrics).
+"""FR-13: HTTP interface. Start with `python -m src.api` (port 8000; page at /ui/, docs at /docs, metrics at /metrics).
 
 POST /tickets accepts one ticket in the dataset schema and returns the decision with either the reply that would be
 sent or the hand-over packet. Labels, if present, are ignored. Every decision is written to the decision log
@@ -7,10 +7,13 @@ sent or the hand-over packet. Labels, if present, are ignored. Every decision is
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from functools import lru_cache
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from prometheus_client import make_asgi_app
 
 from src.config import auto_respond_enabled
@@ -19,6 +22,16 @@ from src.ingest import normalise
 app = FastAPI(title="CloudServe support resolution", version="1.0",
               description="Classifies, answers from the help articles with citations, or escalates with context.")
 app.mount("/metrics", make_asgi_app())
+
+# React demo page (source in ui/, built into src/static/ui with `cd ui && npm run build`).
+UI_DIR = Path(__file__).parent / "static" / "ui"
+if (UI_DIR / "index.html").exists():
+    app.mount("/ui", StaticFiles(directory=UI_DIR, html=True), name="ui")
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return RedirectResponse("/ui/" if (UI_DIR / "index.html").exists() else "/docs")
 
 
 @lru_cache(maxsize=1)
