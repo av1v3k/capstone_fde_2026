@@ -3,8 +3,11 @@
 # Keys are never placed in this file; if a future job needs one, it reads it from GitHub encrypted secrets.
 name: CI
 
+# Pull requests run the tests once. A push runs them only on develop, after a merge,
+# so a branch with an open pull request is not tested twice.
 on:
   push:
+    branches: [develop]
   pull_request:
 
 permissions:
