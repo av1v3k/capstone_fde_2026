@@ -4,6 +4,10 @@ Every commit on the `develop` branch, newest first.
 
 ## 2026-12-06
 
+- docs: add the completed reports from weeks 1 to 4 (`ebc19ae`, Vivek Ananth) <!-- ebc19aedeec15ee3396b8162aee858a2935521a2 -->
+
+## 2026-12-06
+
 - docs: add a week-by-week summary to the video script (`5be57d3`, Vivek Ananth) <!-- 5be57d3b936c597e55393879f5845018bf9c1beb -->
 - docs(readme): add quick start and checks for the control page (`8d5a08e`, Vivek Ananth) <!-- 8d5a08eb3f1317939963be2ac35ff644cdc9dffa -->
 
