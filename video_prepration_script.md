@@ -2,6 +2,17 @@
 
 A step-by-step guide to running the CloudServe support system and showing it in the video. Everything after starting the API is done from the control page in the browser. Every step was tried on your Mac. The sample outputs are real, from runs on 3 and 6 December 2026.
 
+### What was done each week
+
+| Week | What was done | Key results |
+|---|---|---|
+| 1 | Discovery: 5 interviews read, 500 development tickets counted (Stage 1–2 workbooks). Design and plan (Stage 3–4). Build started: ticket reading, search over whole help articles, the classifier, the test runner | 71.4% of tickets answerable from the 29 articles; topic precision 98% at first (96% for the final classifier); urgency cannot be predicted from the text; 62 of 80 test tickets repeat development tickets |
+| 2 | Threshold chosen from data, replies written from articles with citations, safety checks, decision log, model-failure handling, kill switch. Groq added first, OpenRouter as backup | Threshold 0.65 (a wrong answer counted as 3× an unnecessary escalation); OpenRouter's free limit of 50 requests a day was too low for a full run |
+| 3 | API, Prometheus and Grafana, GitHub CI, a clean-checkout test, governance document, requirements v2 (Stage 5). Course rules applied: LangChain, LangGraph, search by meaning and exact words, refund and promise checks, corrections | Every ticket goes through the nine LangGraph steps; refunds and security always go to a person |
+| 4 | Final run of the 80 test tickets (6 Dec), report draft, review sheet for 50 replies, video scripts, the React control page with ten tabs and `start.command` | 60 answered, 20 to a person, 0 errors, 95% of replies in 1.29 s; 16 of 60 answers labelled for a person; group gaps above the 5-point limit; 115 tests pass |
+
+Still to do by you: score the 50 replies with a second person, write your parts of the report and workbooks, record the video.
+
 ---
 
 ## Part 1. The project at a glance
