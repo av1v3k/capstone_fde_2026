@@ -4,6 +4,11 @@ Every commit on the `develop` branch, newest first.
 
 ## 2026-12-06
 
+- docs: add a week-by-week summary to the video script (`5be57d3`, Vivek Ananth) <!-- 5be57d3b936c597e55393879f5845018bf9c1beb -->
+- docs(readme): add quick start and checks for the control page (`8d5a08e`, Vivek Ananth) <!-- 8d5a08eb3f1317939963be2ac35ff644cdc9dffa -->
+
+## 2026-12-06
+
 - docs: add the video preparation script (`32706fb`, Vivek Ananth) <!-- 32706fb2da1729a4e71e5e3c74bce3919475bb58 -->
 - feat(ui): run every step from the control page (`8773d5d`, Vivek Ananth) <!-- 8773d5d63f046d08ee8a26c3e81213db6927bb7d -->
 
