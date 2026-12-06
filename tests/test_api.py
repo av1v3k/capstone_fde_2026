@@ -19,3 +19,10 @@ def test_api_handles_one_ticket_per_channel_and_exposes_metrics(classifier, retr
 def test_counters_exist_before_the_first_ticket():
     text = TestClient(api.app).get("/metrics/").text
     assert 'tickets_processed_total{channel="email",outcome="auto_respond"}' in text
+
+
+def test_demo_page_is_served():
+    c = TestClient(api.app)
+    assert c.get("/", follow_redirects=False).headers["location"] == "/ui/"
+    page = c.get("/ui/")
+    assert page.status_code == 200 and '<div id="root">' in page.text
