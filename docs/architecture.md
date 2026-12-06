@@ -1,6 +1,6 @@
 # Architecture
 
-The picture is `architecture.jpeg` in the main folder. It was drawn before LangGraph, hybrid search and the feedback loop were added.
+The picture is `architecture.jpeg` in the main folder. It was redrawn on 6 December 2026 from the code on `develop`, by `docs/diagram/draw_architecture.py`.
 
 | Project Brief, figures 3 and 4 | In this project |
 |---|---|
