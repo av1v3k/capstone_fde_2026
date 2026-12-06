@@ -4,6 +4,10 @@ Every commit on the `develop` branch, newest first.
 
 ## 2026-12-06
 
+- docs: record the final validation run and the classifier decision (`bdda0c3`, Vivek Ananth) <!-- bdda0c3eb41516a923d23238b20f64249c57dc80 -->
+
+## 2026-12-06
+
 - docs: describe the demo page in the readme (`5440312`, Vivek Ananth) <!-- 5440312a457206f8637b745df45fc65312b0242a -->
 - feat(ui): add a react demo page served by the api (`09ab1d0`, Vivek Ananth) <!-- 09ab1d012cdc98689a6d10f24a67b91be184fb03 -->
 
