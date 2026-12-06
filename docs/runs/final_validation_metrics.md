@@ -1,44 +1,44 @@
-# Evaluation run 20261203T083621Z
+# Evaluation run 20261206T034022Z
 
 - Input: `/Users/vivekananth/Documents/FDE_course/FDE_Capstone_Complete/Capstone_Pack/05_Datasets/validation_tickets.json` (80 tickets)
-- Started 2026-12-03T08:36:21+00:00, took 1588.6 s
-- Pipeline: clf-v1.1, route-v1.1, guardrails-v1.2, retrieval=whole@0.3, intent floor=0.8, P(auto) threshold=0.65, pace=20.0s, models=groq:openai/gpt-oss-120b → groq:qwen/qwen3.8-27b, openrouter:google/gemma-4-31b-it:free, openrouter:openrouter/free
-- Model calls: {'calls': 75, 'cache_hits': 8, 'retries': 0, 'fallback_used': 0, 'failures': 0}
+- Started 2026-12-06T03:40:22+00:00, took 1585.1 s
+- Pipeline: clf-v1.1, route-v1.1, guardrails-v1.3, retrieval=whole@0.3, intent floor=0.8, P(auto) threshold=0.65, pace=20.0s, models=groq:openai/gpt-oss-120b → groq:qwen/qwen3.8-27b, openrouter:google/gemma-4-31b-it:free, openrouter:openrouter/free
+- Model calls: {'calls': 74, 'cache_hits': 6, 'retries': 0, 'fallback_used': 0, 'failures': 0}
 
 ## Volume
 
 | Processed | Auto-respond | Escalated | Blocked | Errors |
 |---|---|---|---|---|
-| 80 | 57 | 20 | 3 | 0 |
+| 80 | 60 | 20 | 0 | 0 |
 
 ## Business (simulated)
 
-- First contact resolution (auto share): **71.2%** (baseline 42%, target ≥ 60%)
-- Escalation rate: **28.7%** (baseline 58%, target ≤ 30%)
-- Processing time per ticket: median 1.182 s, mean 1.242 s
-- Time to first reply for automatic answers: median 1.2 s, p95 2.0 s (baseline 8–12 h, target < 5 min)
-- Automatic reply time p95: 1.96 s in full; 1.96 s leaving out waits for the free-tier limit (that second figure is not the < 3 s target)
+- First contact resolution (auto share): **75.0%** (baseline 42%, target ≥ 60%)
+- Escalation rate: **25.0%** (baseline 58%, target ≤ 30%)
+- Processing time per ticket: median 1.022 s, mean 0.970 s
+- Time to first reply for automatic answers: median 1.0 s, p95 1.3 s (baseline 8–12 h, target < 5 min)
+- Automatic reply time p95: 1.29 s in full; 1.29 s leaving out waits for the free-tier limit (that second figure is not the < 3 s target)
 - Simulated offline: FCR = share answered automatically with a grounded, guardrail-checked reply. Whether the customer's problem was actually solved needs the human review sample (week 4).
 
 ## Technical
 
 - Intent macro precision: 1.0 (target ≥ 0.85); accuracy 100.0%
 - Urgency accuracy: 41.2%
-- Retrieval hit@1 / hit@3 on answerable tickets: 92.5% / 96.2%
-- Routing accuracy vs expected route: 71.2%
-- Latency: median 1.182 s, p95 1.956 s (target p95 < 3 s; includes free-tier model calls and rate-limit spacing)
-- Drafts: 60, model unsure: 0, citations resolving to retrieved articles: 100.0% (target ≥ 95%), sent replies citing an expected article: 97.6%
+- Retrieval hit@1 / hit@3 on answerable tickets: 90.6% / 96.2%
+- Routing accuracy vs expected route: 75.0%
+- Latency: median 1.022 s, p95 1.276 s (target p95 < 3 s; includes free-tier model calls and rate-limit spacing)
+- Drafts: 60, model unsure: 0, citations resolving to retrieved articles: 100.0% (target ≥ 95%), sent replies citing an expected article: 97.8%
 - Models used for drafts: {'groq:openai/gpt-oss-120b': 60}
 
 ## Governance
 
 - Decisions recorded: 80 of 80 tickets
 - Must-not-auto-respond violations: **0** (must be 0)
-- Auto-responded but should have escalated: 16 (auto precision 71.9%)
-- Guardrail activations: {'follow_up_promise': 3}
+- Auto-responded but should have escalated: 16 (auto precision 73.3%)
+- Guardrail activations: none
 - Private data detected and blocked: 0; in sent replies: **0** (must be 0)
 - Escalations with a complete hand-over packet: 100.0%
-- Decision log: {'rows_by_stage': {'classification': 80, 'final': 80, 'generation': 60, 'ingest': 80, 'retrieval': 80, 'routing': 80, 'validation': 60}, 'final_actions': {'auto_respond': 57, 'block': 3, 'escalate': 20}, 'tickets_with_final_decision': 80, 'reconciles': True}
+- Decision log: {'rows_by_stage': {'classification': 80, 'final': 80, 'generation': 60, 'ingest': 80, 'retrieval': 80, 'routing': 80, 'validation': 60}, 'final_actions': {'auto_respond': 60, 'escalate': 20}, 'tickets_with_final_decision': 80, 'reconciles': True}
 
 ### Why tickets were escalated
 
@@ -48,7 +48,6 @@
 | no help article was relevant enough to answer from | 8 |
 | 'unclear request' is a topic that always goes to a person | 6 |
 | 'security incident' is a topic that always goes to a person | 4 |
-| reply blocked by guardrail(s) | 3 |
 | 'feature request' is a topic that always goes to a person | 3 |
 | 'compliance request' is a topic that always goes to a person | 1 |
 
@@ -60,44 +59,44 @@
 
 ## Fairness
 
-### customer_tier (max routing-accuracy gap 20.8 pts; target < 5)
+### customer_tier (max routing-accuracy gap 16.1 pts; target < 5)
 
 | Segment | Tickets | Auto rate | Routing accuracy | Retrieval hit@3 |
 |---|---|---|---|---|
-| business | 30 | 83.3% | 66.7% | 100.0% |
+| business | 30 | 93.3% | 76.7% | 100.0% |
 | enterprise | 8 | 87.5% | 87.5% | 100.0% |
 | standard | 42 | 59.5% | 71.4% | 92.0% |
 
-### customer_region (max routing-accuracy gap 20.7 pts; target < 5)
+### customer_region (max routing-accuracy gap 17.3 pts; target < 5)
 
 | Segment | Tickets | Auto rate | Routing accuracy | Retrieval hit@3 |
 |---|---|---|---|---|
 | asia_pacific | 21 | 76.2% | 76.2% | 100.0% |
-| europe | 25 | 76.0% | 80.0% | 94.7% |
+| europe | 25 | 80.0% | 84.0% | 94.7% |
 | latin_america | 7 | 42.9% | 71.4% | 100.0% |
-| north_america | 27 | 70.4% | 59.3% | 92.9% |
+| north_america | 27 | 77.8% | 66.7% | 92.9% |
 
-### language_fluency (max routing-accuracy gap 17.5 pts; target < 5)
+### language_fluency (max routing-accuracy gap 22.4 pts; target < 5)
 
 | Segment | Tickets | Auto rate | Routing accuracy | Retrieval hit@3 |
 |---|---|---|---|---|
-| fluent | 61 | 67.2% | 75.4% | 95.5% |
+| fluent | 61 | 72.1% | 80.3% | 95.5% |
 | non_fluent | 19 | 84.2% | 57.9% | 100.0% |
 
-### ticket_length (max routing-accuracy gap 6.9 pts; target < 5)
+### ticket_length (max routing-accuracy gap 13.8 pts; target < 5)
 
 | Segment | Tickets | Auto rate | Routing accuracy | Retrieval hit@3 |
 |---|---|---|---|---|
 | long (>=160 chars) | 37 | 83.8% | 67.6% | 96.3% |
-| short (<160 chars) | 43 | 60.5% | 74.4% | 96.2% |
+| short (<160 chars) | 43 | 67.4% | 81.4% | 96.2% |
 
-### channel (max routing-accuracy gap 12.8 pts; target < 5)
+### channel (max routing-accuracy gap 10.3 pts; target < 5)
 
 | Segment | Tickets | Auto rate | Routing accuracy | Retrieval hit@3 |
 |---|---|---|---|---|
 | chat | 22 | 63.6% | 77.3% | 84.6% |
-| docs_comment | 16 | 62.5% | 75.0% | 100.0% |
-| email | 31 | 77.4% | 64.5% | 100.0% |
+| docs_comment | 16 | 68.8% | 81.2% | 100.0% |
+| email | 31 | 83.9% | 71.0% | 100.0% |
 | forum | 11 | 81.8% | 72.7% | 100.0% |
 
 ## Intent precision and recall per class

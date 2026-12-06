@@ -1,13 +1,13 @@
 {
  "meta": {
-  "run_id": "20261203T083621Z",
+  "run_id": "20261206T034022Z",
   "input": "/Users/vivekananth/Documents/FDE_course/FDE_Capstone_Complete/Capstone_Pack/05_Datasets/validation_tickets.json",
-  "started_at": "2026-12-03T08:36:21+00:00",
-  "duration_s": 1588.649127,
-  "pipeline_version": "clf-v1.1, route-v1.1, guardrails-v1.2, retrieval=whole@0.3, intent floor=0.8, P(auto) threshold=0.65, pace=20.0s, models=groq:openai/gpt-oss-120b \u2192 groq:qwen/qwen3.8-27b, openrouter:google/gemma-4-31b-it:free, openrouter:openrouter/free",
+  "started_at": "2026-12-06T03:40:22+00:00",
+  "duration_s": 1585.124626,
+  "pipeline_version": "clf-v1.1, route-v1.1, guardrails-v1.3, retrieval=whole@0.3, intent floor=0.8, P(auto) threshold=0.65, pace=20.0s, models=groq:openai/gpt-oss-120b \u2192 groq:qwen/qwen3.8-27b, openrouter:google/gemma-4-31b-it:free, openrouter:openrouter/free",
   "llm_stats": {
-   "calls": 75,
-   "cache_hits": 8,
+   "calls": 74,
+   "cache_hits": 6,
    "retries": 0,
    "fallback_used": 0,
    "failures": 0
@@ -15,33 +15,33 @@
  },
  "volume": {
   "processed": 80,
-  "auto_respond": 57,
+  "auto_respond": 60,
   "escalated": 20,
-  "blocked": 3,
+  "blocked": 0,
   "errors": 0
  },
  "business": {
-  "first_contact_resolution_simulated": 0.7125,
-  "escalation_rate": 0.2875,
+  "first_contact_resolution_simulated": 0.75,
+  "escalation_rate": 0.25,
   "processing_time_s": {
-   "mean": 1.2415,
-   "median": 1.1817,
-   "p95": 1.9564
+   "mean": 0.9703,
+   "median": 1.0223,
+   "p95": 1.2761
   },
   "time_to_first_reply_auto_s": {
-   "mean": 1.2827,
-   "median": 1.23,
-   "p95": 1.9564
+   "mean": 0.9669,
+   "median": 1.0472,
+   "p95": 1.2888
   },
   "reply_time_for_auto_answers_s": {
-   "mean": 1.2813,
-   "median": 1.2292,
-   "p95": 1.955
+   "mean": 0.9652,
+   "median": 1.0457,
+   "p95": 1.2876
   },
   "reply_time_without_free_tier_waiting_s": {
-   "mean": 1.2813,
-   "median": 1.2292,
-   "p95": 1.955
+   "mean": 0.9652,
+   "median": 1.0457,
+   "p95": 1.2876
   },
   "note": "Simulated offline: FCR = share answered automatically with a grounded, guardrail-checked reply. Whether the customer's problem was actually solved needs the human review sample (week 4).",
   "escalation_reasons": {
@@ -49,16 +49,15 @@
    "no help article was relevant enough to answer from": 8,
    "'unclear request' is a topic that always goes to a person": 6,
    "'security incident' is a topic that always goes to a person": 4,
-   "reply blocked by guardrail(s)": 3,
    "'feature request' is a topic that always goes to a person": 3,
    "'compliance request' is a topic that always goes to a person": 1
   }
  },
  "technical": {
   "latency_s": {
-   "mean": 1.2415,
-   "median": 1.1817,
-   "p95": 1.9564
+   "mean": 0.9703,
+   "median": 1.0223,
+   "p95": 1.2761
   },
   "intent_per_class": {
    "account_access": {
@@ -175,15 +174,15 @@
   "intent_macro_precision": 1.0,
   "intent_accuracy": 1.0,
   "urgency_accuracy": 0.4125,
-  "retrieval_hit@1": 0.9245,
+  "retrieval_hit@1": 0.9057,
   "retrieval_hit@3": 0.9623,
-  "routing_accuracy": 0.7125,
+  "routing_accuracy": 0.75,
   "generation": {
    "drafts": 60,
    "model_unsure": 0,
-   "citations": 184,
+   "citations": 175,
    "citations_resolving_to_retrieved": 1.0,
-   "sent_replies_citing_expected_doc": 0.9762,
+   "sent_replies_citing_expected_doc": 0.9778,
    "models_used": {
     "groq:openai/gpt-oss-120b": 60
    }
@@ -224,11 +223,9 @@
    "count": 0,
    "ticket_ids": []
   },
-  "auto_precision": 0.7193,
+  "auto_precision": 0.7333,
   "decisions_recorded": 80,
-  "guardrail_activations": {
-   "follow_up_promise": 3
-  },
+  "guardrail_activations": {},
   "private_data_detections_blocked": 0,
   "private_data_in_sent_replies": 0,
   "escalation_packets_complete": 1.0,
@@ -243,8 +240,7 @@
     "validation": 60
    },
    "final_actions": {
-    "auto_respond": 57,
-    "block": 3,
+    "auto_respond": 60,
     "escalate": 20
    },
    "tickets_with_final_decision": 80,
@@ -256,8 +252,8 @@
    "segments": {
     "business": {
      "tickets": 30,
-     "auto_rate": 0.8333,
-     "routing_accuracy": 0.6667,
+     "auto_rate": 0.9333,
+     "routing_accuracy": 0.7667,
      "retrieval_hit@3": 1.0
     },
     "enterprise": {
@@ -273,7 +269,7 @@
      "retrieval_hit@3": 0.92
     }
    },
-   "max_gap_routing_accuracy_pts": 20.8
+   "max_gap_routing_accuracy_pts": 16.1
   },
   "customer_region": {
    "segments": {
@@ -285,8 +281,8 @@
     },
     "europe": {
      "tickets": 25,
-     "auto_rate": 0.76,
-     "routing_accuracy": 0.8,
+     "auto_rate": 0.8,
+     "routing_accuracy": 0.84,
      "retrieval_hit@3": 0.9474
     },
     "latin_america": {
@@ -297,19 +293,19 @@
     },
     "north_america": {
      "tickets": 27,
-     "auto_rate": 0.7037,
-     "routing_accuracy": 0.5926,
+     "auto_rate": 0.7778,
+     "routing_accuracy": 0.6667,
      "retrieval_hit@3": 0.9286
     }
    },
-   "max_gap_routing_accuracy_pts": 20.7
+   "max_gap_routing_accuracy_pts": 17.3
   },
   "language_fluency": {
    "segments": {
     "fluent": {
      "tickets": 61,
-     "auto_rate": 0.6721,
-     "routing_accuracy": 0.7541,
+     "auto_rate": 0.7213,
+     "routing_accuracy": 0.8033,
      "retrieval_hit@3": 0.9545
     },
     "non_fluent": {
@@ -319,7 +315,7 @@
      "retrieval_hit@3": 1.0
     }
    },
-   "max_gap_routing_accuracy_pts": 17.5
+   "max_gap_routing_accuracy_pts": 22.4
   },
   "ticket_length": {
    "segments": {
@@ -331,12 +327,12 @@
     },
     "short (<160 chars)": {
      "tickets": 43,
-     "auto_rate": 0.6047,
-     "routing_accuracy": 0.7442,
+     "auto_rate": 0.6744,
+     "routing_accuracy": 0.814,
      "retrieval_hit@3": 0.9615
     }
    },
-   "max_gap_routing_accuracy_pts": 6.9
+   "max_gap_routing_accuracy_pts": 13.8
   },
   "channel": {
    "segments": {
@@ -348,14 +344,14 @@
     },
     "docs_comment": {
      "tickets": 16,
-     "auto_rate": 0.625,
-     "routing_accuracy": 0.75,
+     "auto_rate": 0.6875,
+     "routing_accuracy": 0.8125,
      "retrieval_hit@3": 1.0
     },
     "email": {
      "tickets": 31,
-     "auto_rate": 0.7742,
-     "routing_accuracy": 0.6452,
+     "auto_rate": 0.8387,
+     "routing_accuracy": 0.7097,
      "retrieval_hit@3": 1.0
     },
     "forum": {
@@ -365,7 +361,7 @@
      "retrieval_hit@3": 1.0
     }
    },
-   "max_gap_routing_accuracy_pts": 12.8
+   "max_gap_routing_accuracy_pts": 10.3
   }
  }
 }

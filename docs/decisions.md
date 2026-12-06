@@ -126,3 +126,10 @@ Each entry: decision, evidence, trade-off, and the requirement it serves. Dates 
 - **Still different:** the picture shows a few-shot classifier chain. This project uses a trained classifier (D-01). Waiting for Vivek to decide.
 - **Names limit:** a name is caught only if this process has seen it as a full customer name, or it follows a greeting.
 - **Not rerun:** the 80 validation tickets, because the Project Brief says run once and the Dataset Guide says use as often as you like.
+
+## D-21 Classifier kept; one run of the 80 validation tickets on the final code (6 December)
+- **Classifier:** Vivek decided to keep the trained classifier (D-01) rather than the few-shot chain in the Project Brief picture. Topic accuracy 96%; the high-confidence band is calibrated. The lower confidence bands are not within 5 points (classifier report), which is still open.
+- **Run:** clean clone of `develop` at 17fb472, 107 tests passed, model trained, all 80 validation tickets, nothing saved, 20 s apart, 74 model calls, 0 errors. Report: `docs/runs/final_validation_metrics.md`.
+- **Results:** 60 answered, 20 to a person, 0 blocked. Reply time p95 1.29 s. Fairness gaps: language 22.4, region 17.3, plan 16.1, length 13.8, channel 10.3 points.
+- **Wrong automatic answers:** 16 of 60 are labelled for a person. All 16 were checked by reading the ticket and the reply: 15 are labelled not answerable from the articles and 1 (VAL-0038) answerable but for a person. In each case the reply follows a real article. None was a must-not topic. Whether each reply would have helped needs the human review.
+- The three replies blocked by the follow-up rule on 3 December were worded differently this time and were not blocked.
