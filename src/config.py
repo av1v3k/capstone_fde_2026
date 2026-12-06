@@ -70,7 +70,12 @@ PROVIDERS = {
 }
 # Person-approval mode: REVIEW_MODE=all sends every draft to a person to approve; nothing goes out automatically.
 # Any value other than off counts as on, so a typing mistake cannot switch approval off.
+REVIEW_ALL_FILE = STORAGE_DIR / "REVIEW_ALL"  # created by the control page; same as REVIEW_MODE=all
+
+
 def review_mode() -> str:
+    if REVIEW_ALL_FILE.exists():
+        return "all"
     return os.getenv("REVIEW_MODE", "off").strip().lower()
 
 

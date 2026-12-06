@@ -41,3 +41,21 @@ pre { white-space: pre-wrap; font-family: inherit; margin: 0; background: #f7f9f
 dl { margin: 0; } dt { font-weight: 600; margin-top: 8px; font-size: 13px; color: #4a5566; } dd { margin: 2px 0 0; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; } th, td { text-align: left; padding: 6px; border-bottom: 1px solid #eef0f4; }
 .error { color: #a52222; }
+nav { flex-wrap: wrap; }
+.intro { background: #eaf2f8; border: 1px solid #cfe0ec; padding: 10px 14px; border-radius: 8px; margin: 0 0 14px; }
+.link { background: none; border: 0; color: #1f6e9e; text-decoration: underline; padding: 0 4px; }
+.note { background: #fff7e6; padding: 8px 10px; border-radius: 6px; }
+code { background: #eef1f5; padding: 1px 5px; border-radius: 4px; font-size: 13px; word-break: break-all; }
+.progress { position: relative; height: 22px; background: #eef1f5; border-radius: 11px; overflow: hidden; margin: 10px 0; }
+.progress i { display: block; height: 100%; background: #1e7f5c; transition: width .5s; }
+.progress span { position: absolute; inset: 0; text-align: center; font-size: 13px; line-height: 22px; }
+.log { max-height: 320px; overflow: auto; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 8px 0 14px; }
+.stat { background: #f7f9fb; border: 1px solid #e3e7ee; border-radius: 8px; padding: 10px; }
+.stat span { display: block; font-size: 12px; color: #6b7380; } .stat b { font-size: 22px; } .stat em { display: block; font-style: normal; font-size: 12px; color: #6b7380; }
+.fair { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+tr.hl td { background: #e2f4ec; font-weight: 600; }
+.upload { display: inline-block; background: #eef2f7; border: 1px solid #cfd7e3; padding: 6px 12px; border-radius: 6px; margin: 0; cursor: pointer; }
+.upload input { display: none; }
+.danger { background: #b42323; }
+table.small td { font-size: 12px; vertical-align: top; }
