@@ -4,6 +4,10 @@ Every commit on the `develop` branch, newest first.
 
 ## 2026-12-06
 
+- ci: run the tests once per pull request (`5f12602`, Vivek Ananth) <!-- 5f1260264be49c205374ab801a15dadfaeae2479 -->
+
+## 2026-12-06
+
 - docs: record the final validation run and the classifier decision (`bdda0c3`, Vivek Ananth) <!-- bdda0c3eb41516a923d23238b20f64249c57dc80 -->
 
 ## 2026-12-06
