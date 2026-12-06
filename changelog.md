@@ -4,6 +4,11 @@ Every commit on the `develop` branch, newest first.
 
 ## 2026-12-06
 
+- docs: add the video preparation script (`32706fb`, Vivek Ananth) <!-- 32706fb2da1729a4e71e5e3c74bce3919475bb58 -->
+- feat(ui): run every step from the control page (`8773d5d`, Vivek Ananth) <!-- 8773d5d63f046d08ee8a26c3e81213db6927bb7d -->
+
+## 2026-12-06
+
 - ci: run the tests once per pull request (`5f12602`, Vivek Ananth) <!-- 5f1260264be49c205374ab801a15dadfaeae2479 -->
 
 ## 2026-12-06
