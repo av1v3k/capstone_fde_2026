@@ -1,6 +1,6 @@
 # Architecture
 
-The picture is `architecture.jpeg` in the main folder. It was redrawn on 6 December 2026 from the code on `develop`, by `docs/diagram/draw_architecture.py`.
+The picture is `architecture.jpeg` in the main folder. It was redrawn on 6 December 2026 from the code on `develop`, by `docs/diagram/draw_architecture.py`. The same design is in `docs/architecture.mmd` as a Mermaid diagram, which GitHub shows as a picture.
 
 | Project Brief, figures 3 and 4 | In this project |
 |---|---|

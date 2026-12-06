@@ -1,0 +1,74 @@
+%% CloudServe support system, as built. Same content as architecture.jpeg (redrawn 6 December 2026).
+%% clf-v1.1 · route-v1.1 · guardrails-v1.3
+flowchart TB
+  subgraph OFF["1. Offline: index and train"]
+    direction LR
+    DOCS[("Help articles<br/>documentation.json<br/>29 articles, whole article each")]
+    IDX["Search index (LangChain)<br/>src/retrieve.py<br/>Chroma + all-MiniLM-L6-v2<br/>BM25 word index"]
+    DEV[("Development tickets<br/>500 labelled")]
+    TRAIN["Classifier training<br/>scripts/train_classifier.py<br/>3 calibrated heads:<br/>intent, urgency, P(auto)"]
+    MODEL[("Saved model<br/>storage/models/<br/>classifier.joblib<br/>thresholds.json: P(auto) 0.65")]
+    DOCS --> IDX
+    DEV --> TRAIN --> MODEL
+  end
+
+  subgraph ENTRY["2. Entry points"]
+    API["FastAPI · src/api.py<br/>POST /tickets<br/>GET /queue · POST /queue/{id}/done<br/>POST /corrections · GET /corrections<br/>GET /health · /metrics/"]
+    HARNESS["Evaluation harness<br/>evaluation/harness.py<br/>--input --output --pace"]
+    CONFIG["Settings · src/config.py + .env<br/>Groq, then OpenRouter<br/>Kill switch: storage/AUTO_RESPOND_OFF<br/>REVIEW_MODE=all"]
+  end
+
+  subgraph GRAPH["3. LangGraph ticket graph · src/pipeline.py · StateGraph"]
+    S1["1. read_ticket<br/>src/ingest.py<br/>4 channels into one Ticket"]
+    S2["2. classify<br/>src/classify.py<br/>intent, urgency, P(auto)"]
+    S3["3. retrieve<br/>src/retrieve.py<br/>Chroma + BM25, cut-off 0.30"]
+    S4{"4. check_input<br/>text that gives orders?"}
+    S5{"5. first_gate · pre_route<br/>kill switch, must-not topic,<br/>money back, intent 0.80,<br/>P(auto) 0.65, an article found"}
+    S6["6. draft · PR-01<br/>LangChain chain: prompt to model<br/>up to 3 articles, citations"]
+    S7{"7. check_reply<br/>private data, names, addresses,<br/>grounding, numbers, leaks,<br/>promises, follow-up, 0.80"}
+    S8{"8. send_check<br/>kill switch again,<br/>REVIEW_MODE"}
+    S9["9. reply<br/>answer + sources +<br/>'drafted automatically'"]
+    HO["hand_over · src/escalate.py · PR-02<br/>summary, sources, draft, reasons"]
+    SAFE["safety<br/>a failed step keeps earlier results<br/>and goes to a person"]
+    REC["record · DecisionLog<br/>one row per step, one final row"]
+    S1 --> S2 --> S3 --> S4
+    S4 --> S5
+    S5 -- may answer --> S6 --> S7
+    S7 -- passes --> S8
+    S8 -- allowed --> S9
+    S5 -- "to a person, or blocked if step 4 found orders" --> HO
+    S6 -- unsure or model down --> HO
+    S7 -- blocks --> HO
+    S8 -- stopped --> HO
+    S9 --> REC
+    HO --> REC
+    SAFE --> REC
+    S5 -. "any step that fails (all steps have this path)" .-> SAFE
+  end
+
+  subgraph OUT["4. Outcomes"]
+    SENT(["Sent reply · auto_respond"])
+    QUEUE(["Waiting list · person_queue<br/>most urgent first"])
+    CORR(["Corrections · feedback<br/>read by a person before retraining"])
+  end
+
+  subgraph OBS["5. Storage, monitoring, evaluation and automation"]
+    DB[("SQLite decisions.db<br/>decisions · person_queue · corrections")]
+    PROM["Prometheus and Grafana<br/>src/monitoring.py · monitoring/"]
+    REPORTS["Evaluation reports<br/>evaluation/results/run/"]
+    CI["GitHub Actions<br/>ci · commitlint · PR title · changelog"]
+  end
+
+  API --> S1
+  HARNESS --> S1
+  CONFIG -.-> S5
+  CONFIG -.-> S8
+  IDX -. search index .-> S3
+  MODEL -. model + threshold .-> S2
+  S9 --> SENT
+  HO --> QUEUE
+  QUEUE --> CORR
+  REC -. every decision .-> DB
+  CORR -.-> DB
+  GRAPH -. metrics .-> PROM
+  HARNESS -.-> REPORTS
