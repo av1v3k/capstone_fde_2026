@@ -2,6 +2,11 @@
 
 Every commit on the `develop` branch, newest first.
 
+## 2026-12-06
+
+- docs: add the architecture as a mermaid diagram (`ab934d5`, Vivek Ananth) <!-- ab934d56f47a6cb4d80d145e0e1151f12bcf7bc4 -->
+- docs: redraw the architecture diagram from the current code (`8a315d0`, Vivek Ananth) <!-- 8a315d0490517cc219d9eb2faa8df27e472645e2 -->
+
 ## 2026-12-03
 
 - feat: follow the course design for langchain, hybrid search and feedback (`a95447e`, Vivek Ananth) <!-- a95447e86c795403b9baf37bba2168cd3c536643 -->
