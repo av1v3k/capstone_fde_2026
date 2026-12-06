@@ -4,6 +4,11 @@ Every commit on the `develop` branch, newest first.
 
 ## 2026-12-06
 
+- docs: describe the demo page in the readme (`5440312`, Vivek Ananth) <!-- 5440312a457206f8637b745df45fc65312b0242a -->
+- feat(ui): add a react demo page served by the api (`09ab1d0`, Vivek Ananth) <!-- 09ab1d012cdc98689a6d10f24a67b91be184fb03 -->
+
+## 2026-12-06
+
 - docs: add the architecture as a mermaid diagram (`ab934d5`, Vivek Ananth) <!-- ab934d56f47a6cb4d80d145e0e1151f12bcf7bc4 -->
 - docs: redraw the architecture diagram from the current code (`8a315d0`, Vivek Ananth) <!-- 8a315d0490517cc219d9eb2faa8df27e472645e2 -->
 
