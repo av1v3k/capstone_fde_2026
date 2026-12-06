@@ -1,9 +1,38 @@
 # CloudServe Support Resolution System — Capstone
 
-Forward Deployed AI Engineering capstone. Status: **Weeks 1–3 of the build done**: ingest, retrieval, calibrated classifier with a data-chosen routing threshold, grounded answer drafting through OpenRouter, five guardrails, escalation hand-over packets, SQLite decision log, provider failure handling, kill switch, evaluation harness.
+Forward Deployed AI Engineering capstone. Status: **build done (weeks 1–4)**, run from a React control page. Ingest, retrieval, calibrated classifier with a data-chosen routing threshold, grounded answer drafting through OpenRouter, five guardrails, escalation hand-over packets, SQLite decision log, provider failure handling, kill switch, evaluation harness.
 
 ## What this will be
 A pipeline that ingests support tickets from four channels, classifies intent and urgency with calibrated confidence, retrieves from CloudServe's 29 reviewed KB articles, and either sends a cited, guardrailed answer or escalates with a context packet. Every decision is logged. See `docs/workbooks/` for the evidence and requirements behind it.
+
+## Quick start: run and check everything from the control page
+New to the repo? Do these steps in order. Only steps 1 to 3 use a terminal.
+
+1. **Install** (Python 3.11; details in [Setup](#setup)):
+   ```bash
+   python3.11 -m venv .venv && source .venv/bin/activate && python -m pip install -r requirements.txt
+   ```
+2. **Settings:** `cp .env.example .env`, then add `GROQ_API_KEY` and/or `OPENROUTER_API_KEY`, and set `DATA_DIR` to your copy of the capstone pack's `05_Datasets` folder. Datasets are not committed.
+3. **Start:** `./start.command` (or double-click it in Finder). It starts the API and opens http://127.0.0.1:8000/ui/. Leave the window open; Ctrl+C stops it.
+4. **On the page, tabs 1 to 10** (each tab says what it is for):
+
+| Step | Tab and button | You should see |
+|---|---|---|
+| a | **1. Setup** → Test the model keys | ✅ for each key you set; the checklist and a "Next step" box |
+| b | **2. Data** | Three files "From DATA_DIR": 29 articles, 500 development tickets, 80 validation tickets |
+| c | **3. Train** → Build the search index | "Finished"; Setup now shows the index as built |
+| d | **3. Train** → Train the classifier (~2 min) | "Finished" and the threshold table with **0.65** highlighted |
+| e | **10. Tests** → Run the tests (~10 s) | "Finished" and `115 passed` |
+| f | **4. Try a ticket** → Answered → Send ticket | Green "Answered automatically", article DOC-DEPLOY-002, all checks passed |
+| g | **4. Try a ticket** → To a person / Blocked | Orange "Sent to a person" (security topic) / red "Blocked" (instruction in the ticket) |
+| h | **6. Waiting list** | The security ticket, with reasons and notes; Mark done closes it |
+| i | **5. Full test run** → guardrail (7), 0 seconds → Start | "7 of 7 tickets", then the report |
+| j | **5. Full test run** → validation (80), 20 seconds → Start | About 26 minutes the first time (seconds once answers are saved); 0 errors, "Decisions logged 80 of 80" |
+| k | **8. Decision log** → pick the run → Show | One row per step per ticket |
+| l | **9. Monitoring** → Turn off (kill switch) | Top bar turns red; a ticket in tab 4 now goes to a person. Turn back on afterwards |
+| m | **9. Monitoring** → Start (needs Docker, e.g. Rancher Desktop, running) | Prometheus and Grafana turn green; Open Grafana dashboard |
+
+When every line in tab 1 has ✅, the setup is complete. If a tab shows "Not Found", the API was started before the latest code: stop it and run `./start.command` again.
 
 ## Layout
 | Path | Contents |
@@ -86,6 +115,21 @@ It opens http://127.0.0.1:8000/ui/. The tabs are numbered in the order to work t
 
 The page's own controls (`/admin/...`) answer only requests from this computer that come from the page.
 
+#### What the control page added
+| Part | What it does |
+|---|---|
+| `start.command` | Starts the API with `.env` loaded and opens the page |
+| `src/admin.py` | The `/admin/...` routes the page uses: setup, data upload, index, training, runs, log, monitoring, settings, tests. Answered only for requests from this computer with the header `X-CloudServe-UI: 1` |
+| `src/workspace.py` | Picks each data file (an upload in `storage/data/` first, else `DATA_DIR`); one search index per set of articles (`storage/chroma/docs-<hash>`); runs one background job at a time, logged to `storage/jobs/` |
+| `scripts/build_index.py` | Builds the search index (used by tab 3) |
+| `src/api.py` | Uses the chosen data and index; `POST /tickets` answers 409 with a clear message until the classifier is trained |
+| `ui/src/App.jsx`, `ui/src/styles.css` | The ten tabs |
+| `tests/test_admin.py` | Tests for the guard, uploads, settings, one job at a time, run files and keys never being returned |
+
+Files the page creates: uploads in `storage/data/`, job logs in `storage/jobs/`, runs in `evaluation/results/ui-<id>/<date>/`, the kill switch `storage/AUTO_RESPOND_OFF`, and the approval switch `storage/REVIEW_ALL`. All are gitignored.
+
+Everything on the page can still be done from the command line (see [Run it](#run-it)).
+
 The built page in `src/static/ui` is committed, so it works without Node. To change it, edit `ui/src`, then rebuild (Node 22+):
 ```bash
 cd ui && npm ci && npm run build
@@ -112,6 +156,9 @@ Messages follow Conventional Commits, for example `fix(api): stop replies`. `com
 | `src/logging_store.py` | FR-09 | SQLite decision log, one row per stage, reconciliation |
 | `src/pipeline.py` | FR-11 | One ticket end to end as a LangGraph graph; any failure escalates instead of crashing |
 | `src/api.py` | FR-13 | FastAPI app |
+| `src/admin.py` | — | Control page routes (`/admin`) |
+| `src/workspace.py` | — | Data choice, search index location, background jobs for the control page |
+| `ui/` | — | React control page source; built copy in `src/static/ui` |
 | `src/monitoring.py` | — | Prometheus metrics; dashboard in `monitoring/` |
 | `docs/governance.md` | — | Risk register, fairness audit, incident procedure, kill switch |
 | `prompts/` | — | Versioned prompt files; version is logged with each decision |
